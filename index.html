@@ -95,14 +95,14 @@ if(!S.notes.length)view.appendChild(el("p","empty","ما في ذكريات بع�
 S.notes.forEach(function(n,i){var c=el("div","note");var x=el("button",null,"حذف");x.type="button";x.onclick=function(){S.notes.splice(i,1);save();render()};
 c.append(x,el("p",null,n.t),el("small",null,n.d));view.appendChild(c)})}
 var QS=["شو أحلى ذكرى من طفولتك؟","كيف كانت أيامك الأولى بعد الزواج؟","شو أكتر موقف ضحكتي فيه بحياتك؟","شو أصعب شي مريتي فيه وشو تعلمتي منه؟","شو أحلى عيد مر عليك؟","شو حلم كنتي تتمنيه؟","شو نصيحتك لولادك وأحفادك؟"];
-var PHONE="";
+var ORDER="https://m.me/noorlive123";
 var GIFTS=[["تعليقة باب أو حيط","بتصاميم بيوت وكلمات مثل HOME. السعر حسب الحجم والتصميم"],["توزيعات مواليد","باسم المولود وألوان حسب الطلب. السعر حسب العدد"],["براويز مطرّزة","بأسماء وتصاميم حسب الطلب. السعر حسب الحجم"]];
 function gifts(){view.appendChild(el("h2",null,"هدية من تواصي"));
-view.appendChild(el("p","sub","شغل يدوي 100%، تعليقات وتوزيعات وبراويز بتصميم خاص لك. اختر وراسلنا."));
-GIFTS.forEach(function(g){var c=el("div","note");var a=el("a","btn","اطلب عالواتساب");
-a.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent("مرحبا، بدي أطلب: "+g[0]);a.target="_blank";a.rel="noopener";
-a.style.cssText="display:inline-block;text-decoration:none;float:left;font-size:15px;padding:8px 14px";
-c.append(a,el("p","q",g[0]),el("small",null,g[1]));view.appendChild(c)});
+view.appendChild(el("p","sub","شغل يدوي 100%، تعليقات وتوزيعات وبراويز بتصميم خاص لك. اختر قطعة وراسلنا على فيسبوك."));
+GIFTS.forEach(function(g){var c=el("div","note");var a=el("a","btn","اطلبي برسالة");var s=el("a","btn","شاركي التطبيق");
+a.href=ORDER;s.href="https://wa.me/?text="+encodeURIComponent("جربي تطبيق بِرّ الأم 🤍 https://hrhr9682-eng.github.io/bir-al-umm/");[a,s].forEach(function(x){x.target="_blank";x.rel="noopener"});
+[a,s].forEach(function(x){x.style.cssText="display:inline-block;text-decoration:none;font-size:15px;padding:8px 14px;margin-inline-end:8px"});s.style.background="transparent";s.style.color="var(--red)";s.style.border="1px solid var(--red)";
+c.append(el("p","q",g[0]),el("small",null,g[1]),el("br"),a,s);view.appendChild(c)});
 view.appendChild(el("p","pledge","الأسعار بتتحدد بالمراسلة حسب التصميم والعدد."))}
 var compiled=false;
 function compiledBook(B){var w=el("div","bk");w.appendChild(el("h2",null,"كتاب أمي"));var any=false;
