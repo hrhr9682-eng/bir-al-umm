@@ -102,7 +102,7 @@ nav a[aria-current="page"]{color:#98164f;box-shadow:inset 0 3px 0 #c28a3f}
 <div id="view"></div>
 </main>
 <nav aria-label="الأقسام">
-<a href="#today"><span class="nav-icon">♡</span><span>اليوم</span></a><a href="#week"><span class="nav-icon">✿</span><span>الأسبوع</span></a><a href="#memories"><span class="nav-icon">❀</span><span>الذكريات</span></a><a href="#book"><span class="nav-icon">▤</span><span>كتاب أمي</span></a><a href="#gifts"><span class="nav-icon">♕</span><span>هدية</span></a>
+<a href="#today"><span class="nav-icon">♡</span><span>اليوم</span></a><a href="#week"><span class="nav-icon">✿</span><span>الأسبوع</span></a><a href="#memories"><span class="nav-icon">❀</span><span>الذكريات</span></a><a href="#book"><span class="nav-icon">▤</span><span>كتاب أمي</span></a><a href="#gifts"><span class="nav-icon">♕</span><span>هدية</span></a><a href="#dua"><span class="nav-icon">☾</span><span>دعاء لأمي</span></a>
 </nav>
 <script>
 var DAILY=["اتصال أو زيارة","كلمة طيبة","دعاء لها","مساعدة صغيرة بالبيت","سماع حكاية منها","هدية بسيطة أو حلوى"];var TASKICONS=["☎","♡","✦","⌂","☕","❀"];
@@ -143,6 +143,8 @@ c.append(x,el("p",null,n.t),el("small",null,n.d));view.appendChild(c)})}
 var QS=["شو أحلى ذكرى من طفولتك؟","كيف كانت أيامك الأولى بعد الزواج؟","شو أكتر موقف ضحكتي فيه بحياتك؟","شو أصعب شي مريتي فيه وشو تعلمتي منه؟","شو أحلى عيد مر عليك؟","شو حلم كنتي تتمنيه؟","شو نصيحتك لولادك وأحفادك؟"];
 var ORDER="https://m.me/noorlive123";
 var GIFTS=[["تعليقة باب أو حيط","بتصاميم بيوت وكلمات مثل HOME. السعر حسب الحجم والتصميم"],["توزيعات مواليد","باسم المولود وألوان حسب الطلب. السعر حسب العدد"],["براويز مطرّزة","بأسماء وتصاميم حسب الطلب. السعر حسب الحجم"]];
+var DUAS=["اللهم احفظ أمي بعينك التي لا تنام، وألبسها ثوب الصحة والعافية، وأسعد قلبها كما أسعدت قلبي.","اللهم ارزق أمي راحةً تملأ قلبها، وفرحًا يضيء أيامها، وعمرًا مباركًا في طاعتك.","يا رب، لا تريني في أمي بأسًا يبكيني، واحفظ ضحكتها وصحتها، واجعل أيامها كلها خيرًا وطمأنينة.","اللهم اغفر لأمي وارحمها، وبارك في عمرها وعملها، واجزها عني خير الجزاء.","اللهم اجعل لأمي من كل هم فرجًا، ومن كل ضيق مخرجًا، وارزقها سعادة لا تنقطع."];
+function dua(){var d=new Date();var ix=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,0))/86400000)%DUAS.length;view.appendChild(el("h2",null,"دعاء اليوم لأمي"));var c=el("div","note");c.style.cssText="padding:22px 18px;text-align:center;border:1px solid #d9ad62;background:linear-gradient(145deg,#fffdf9,#f8e7eb)";c.appendChild(el("p",null,"🤍"));var p=el("p",null,DUAS[ix]);p.style.cssText="font-size:20px;line-height:2;font-weight:700;color:#7d123f";c.appendChild(p);c.appendChild(el("small",null,"اللهم آمين يا رب العالمين"));view.appendChild(c);var b=el("button","btn","انسخي الدعاء");b.type="button";b.onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(DUAS[ix]).then(function(){b.textContent="تم نسخ الدعاء"}).catch(function(){b.textContent="حددي الدعاء وانسخيه"});else b.textContent="حددي الدعاء وانسخيه"};view.appendChild(b);view.appendChild(el("p","pledge","اجعلي لأمك دعوة صادقة في كل يوم؛ فالدعاء حبّ يصل إلى القلب."))}
 function gifts(){view.appendChild(el("h2",null,"هدايا صغيرة... تحمل حبًا كبيرًا"));
 view.appendChild(el("p","sub","كل قطعة تُصنع بمحبة، لتكون ذكرى جميلة أو هدية من القلب. اختر ما تحب وراسلنا."));
 GIFTS.forEach(function(g){var c=el("div","note");var a=el("a","btn","اطلبي برسالة");var s=el("a","btn","شاركي التطبيق");
@@ -170,9 +172,9 @@ a.onclick=function(){var v=n.value.trim();if(!v)return;B.r.push({n:v,t:t.value.t
 view.append(n,t,a);
 B.r.forEach(function(r,i){var c=el("div","note");var x=el("button",null,"حذف");x.type="button";x.onclick=function(){B.r.splice(i,1);save();render()};c.append(x,el("p","q",r.n),el("p",null,r.t));view.appendChild(c)});
 var s=el("button","btn","اعرض الكتاب");s.type="button";s.style.marginTop="22px";s.onclick=function(){compiled=true;render();window.scrollTo(0,0)};view.appendChild(s)}
-function render(){var h=(location.hash||"#today").slice(1);if(["today","week","memories","book","gifts"].indexOf(h)<0)h="today";
+function render(){var h=(location.hash||"#today").slice(1);if(["today","week","memories","book","gifts","dua"].indexOf(h)<0)h="today";
 if(h!=="book")compiled=false;
-view.textContent="";({today:today,week:week,memories:memories,book:book,gifts:gifts})[h]();
+view.textContent="";({today:today,week:week,memories:memories,book:book,gifts:gifts,dua:dua})[h]();
 document.querySelectorAll("nav a").forEach(function(a){if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 window.addEventListener("hashchange",render);render();
 </script>
