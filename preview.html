@@ -89,6 +89,7 @@ nav a[aria-current="page"]{color:#98164f;box-shadow:inset 0 3px 0 #c28a3f}
 .bk h3{color:#98164f}
 .pledge{color:#8d3157}
 
+.hero-art{height:220px;position:relative;overflow:hidden;margin:16px 0 20px;border:1px solid #d9ad62;border-radius:24px;background:linear-gradient(135deg,#f5dce5,#fff0df);box-shadow:0 7px 20px rgba(111,34,66,.12);display:flex;align-items:center;justify-content:center;gap:8px}.halo{position:absolute;width:185px;height:185px;border-radius:50%;background:#f9e8d8;border:1px solid #e4c18e}.mom,.daughter{z-index:1;font-size:100px;filter:drop-shadow(0 5px 5px #a36a6655)}.daughter{font-size:83px;margin-top:30px}.embrace{position:absolute;z-index:2;top:25px;right:calc(50% - 12px);color:#a51c57;font-size:28px}.hero-words{position:absolute;bottom:12px;z-index:3;color:#7d123f;font-weight:700;background:#fff8f1d9;border-radius:20px;padding:3px 18px}nav a{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;padding:8px 2px 9px}nav a .nav-icon{font-size:21px;line-height:1.2}.item .task-icon{width:34px;height:34px;flex:none;border-radius:12px;background:#f8e7eb;color:#98164f;display:grid;place-items:center;font-size:19px}.item i{margin-inline-start:auto}
 </style>
 </head>
 <body>
@@ -97,13 +98,14 @@ nav a[aria-current="page"]{color:#98164f;box-shadow:inset 0 3px 0 #c28a3f}
 <h1>بِرّ الأم</h1>
 <p class="sub" id="date"></p>
 <p class="tagline">أمي... حكاية حبّ تكبر فينا كل يوم، ولا تنتهي</p>
+<div class="hero-art" aria-label="أم وابنتها في عناق دافئ"><div class="halo"></div><div class="mom">👩🏻‍🦳</div><div class="daughter">👩🏻</div><div class="embrace">♡</div><div class="hero-words">أمي... حضنٌ لا يشبهه حضن</div></div>
 <div id="view"></div>
 </main>
 <nav aria-label="الأقسام">
-<a href="#today">اليوم</a><a href="#week">الأسبوع</a><a href="#memories">الذكريات</a><a href="#book">كتاب أمي</a><a href="#gifts">هدية</a>
+<a href="#today"><span class="nav-icon">♡</span><span>اليوم</span></a><a href="#week"><span class="nav-icon">✿</span><span>الأسبوع</span></a><a href="#memories"><span class="nav-icon">❀</span><span>الذكريات</span></a><a href="#book"><span class="nav-icon">▤</span><span>كتاب أمي</span></a><a href="#gifts"><span class="nav-icon">♕</span><span>هدية</span></a>
 </nav>
 <script>
-var DAILY=["اتصال أو زيارة","كلمة طيبة","دعاء لها","مساعدة صغيرة بالبيت","سماع حكاية منها","هدية بسيطة أو حلوى"];
+var DAILY=["اتصال أو زيارة","كلمة طيبة","دعاء لها","مساعدة صغيرة بالبيت","سماع حكاية منها","هدية بسيطة أو حلوى"];var TASKICONS=["☎","♡","✦","⌂","☕","❀"];
 var WEEK=["اتصال فيديو طويل","رسالة شكر مكتوبة","فنجان قهوة أو شاي من إيدك","اسألها عن طفولتها","صورة جديدة معها","مشوار تحبه","هدية صغيرة من القلب"];
 var DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 var S={days:{},weeks:{},notes:[],book:{a:{},r:[]}};
@@ -118,8 +120,8 @@ function streak(){var n=0,d=new Date();var k=key(d);if(!(S.days[k]||[]).length)d
 while((S.days[key(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
 function toggle(list,i){var p=list.indexOf(i);if(p<0)list.push(i);else list.splice(p,1);save();render()}
 function item(text,done,sub,cls,fn){var b=el("button","item"+(done?" done":"")+(cls?" "+cls:""));b.type="button";
-b.setAttribute("aria-pressed",done);var m=el("i",null,done?"✓":"");var w=el("div");w.appendChild(el("span",null,text));
-if(sub)w.appendChild(el("small",null,sub));b.append(m,w);b.onclick=fn;return b}
+b.setAttribute("aria-pressed",done);var ti=el("span","task-icon",TASKICONS[DAILY.indexOf(text)]||"♡");var m=el("i",null,done?"✓":"");var w=el("div");w.appendChild(el("span",null,text));
+if(sub)w.appendChild(el("small",null,sub));b.append(ti,w,m);b.onclick=fn;return b}
 function today(){var k=key(now);var L=S.days[k]=S.days[k]||[];
 var s=el("div","sum");var a=el("div");a.append(el("b",null,L.length+" من "+DAILY.length),el("span",null,"مهام اليوم"));
 var b=el("div");b.append(el("b",null,String(streak())),el("span",null,"أيام متتالية"));s.append(a,b);view.appendChild(s);
