@@ -96,7 +96,7 @@ nav a[aria-current="page"]{color:#98164f;box-shadow:inset 0 3px 0 #c28a3f}
 <div class="stitch" aria-hidden="true"></div>
 <h1>بِرّ الأم</h1>
 <p class="sub" id="date"></p>
-<p class="tagline">أمي... حكاية عمر وحب لا ينتهي</p>
+<p class="tagline">أمي... حكاية حبّ تكبر فينا كل يوم، ولا تنتهي</p>
 <div id="view"></div>
 </main>
 <nav aria-label="الأقسام">
@@ -123,26 +123,26 @@ if(sub)w.appendChild(el("small",null,sub));b.append(m,w);b.onclick=fn;return b}
 function today(){var k=key(now);var L=S.days[k]=S.days[k]||[];
 var s=el("div","sum");var a=el("div");a.append(el("b",null,L.length+" من "+DAILY.length),el("span",null,"مهام اليوم"));
 var b=el("div");b.append(el("b",null,String(streak())),el("span",null,"أيام متتالية"));s.append(a,b);view.appendChild(s);
-view.appendChild(el("h2",null,"شو بتعمل لأمك اليوم؟"));
+view.appendChild(el("h2",null,"اليوم... كيف تفرّح قلب أمك؟"));
 DAILY.forEach(function(t,i){view.appendChild(item(t,L.indexOf(i)>=0,null,null,function(){toggle(L,i)}))});
-view.appendChild(el("p","pledge","كل مهمة صغيرة بتحسب. اختر واحدة وابدأ فيها."))}
+view.appendChild(el("p","pledge","مش لازم تكون الهدية كبيرة؛ أحيانًا كلمة حنونة بتسعد قلبها طول اليوم."))}
 function week(){var k=weekKey(now);var L=S.weeks[k]=S.weeks[k]||[];
-view.appendChild(el("h2",null,"تحدي الأسبوع: "+L.length+" من 7"));
+view.appendChild(el("h2",null,"أسبوع من المحبة: "+L.length+" من 7"));
 WEEK.forEach(function(t,i){view.appendChild(item(t,L.indexOf(i)>=0,DAYS[i],i===now.getDay()?"today":"",function(){toggle(L,i)}))});
-view.appendChild(el("p","pledge","المربع الملوّن بالإطار الأحمر هو تحدي اليوم. وتقدر تعمل أي تحدي بأي وقت."))}
-function memories(){view.appendChild(el("h2",null,"اكتب ذكرى أو موقف حلو معها"));
-var t=el("textarea");t.placeholder="مثال: اليوم ضحكت أمي لما حكتلها عن...";t.setAttribute("aria-label","نص الذكرى");
+view.appendChild(el("p","pledge","كل يوم فرصة جديدة لتقول لها بالفعل قبل الكلام: أنتِ غالية."))}
+function memories(){view.appendChild(el("h2",null,"احتفظ بلحظة حلوة بينك وبين أمك"));
+var t=el("textarea");t.placeholder="اكتب موقفًا تتمنى أن يبقى في قلبك دائمًا...";t.setAttribute("aria-label","نص الذكرى");
 var b=el("button","btn","احفظ الذكرى");b.type="button";
 b.onclick=function(){var v=t.value.trim();if(!v)return;S.notes.unshift({t:v,d:now.toLocaleDateString("ar-JO",{day:"numeric",month:"long",year:"numeric"})});save();render()};
 view.append(t,b,el("h2",null,"ذكرياتك"));
-if(!S.notes.length)view.appendChild(el("p","empty","ما في ذكريات بعد. اكتب أول ذكرى فوق."));
+if(!S.notes.length)view.appendChild(el("p","empty","كل حكاية معها تستحق أن تبقى. اكتب أول ذكرى."));
 S.notes.forEach(function(n,i){var c=el("div","note");var x=el("button",null,"حذف");x.type="button";x.onclick=function(){S.notes.splice(i,1);save();render()};
 c.append(x,el("p",null,n.t),el("small",null,n.d));view.appendChild(c)})}
 var QS=["شو أحلى ذكرى من طفولتك؟","كيف كانت أيامك الأولى بعد الزواج؟","شو أكتر موقف ضحكتي فيه بحياتك؟","شو أصعب شي مريتي فيه وشو تعلمتي منه؟","شو أحلى عيد مر عليك؟","شو حلم كنتي تتمنيه؟","شو نصيحتك لولادك وأحفادك؟"];
 var ORDER="https://m.me/noorlive123";
 var GIFTS=[["تعليقة باب أو حيط","بتصاميم بيوت وكلمات مثل HOME. السعر حسب الحجم والتصميم"],["توزيعات مواليد","باسم المولود وألوان حسب الطلب. السعر حسب العدد"],["براويز مطرّزة","بأسماء وتصاميم حسب الطلب. السعر حسب الحجم"]];
-function gifts(){view.appendChild(el("h2",null,"هدية من تواصي"));
-view.appendChild(el("p","sub","شغل يدوي 100%، تعليقات وتوزيعات وبراويز بتصميم خاص لك. اختر قطعة وراسلنا على فيسبوك."));
+function gifts(){view.appendChild(el("h2",null,"هدايا صغيرة... تحمل حبًا كبيرًا"));
+view.appendChild(el("p","sub","كل قطعة تُصنع بمحبة، لتكون ذكرى جميلة أو هدية من القلب. اختر ما تحب وراسلنا."));
 GIFTS.forEach(function(g){var c=el("div","note");var a=el("a","btn","اطلبي برسالة");var s=el("a","btn","شاركي التطبيق");
 a.href=ORDER;s.href="https://wa.me/?text="+encodeURIComponent("جربي تطبيق بِرّ الأم 🤍 https://hrhr9682-eng.github.io/bir-al-umm/");[a,s].forEach(function(x){x.target="_blank";x.rel="noopener"});
 [a,s].forEach(function(x){x.style.cssText="display:inline-block;text-decoration:none;font-size:15px;padding:8px 14px;margin-inline-end:8px"});s.style.background="transparent";s.style.color="var(--red)";s.style.border="1px solid var(--red)";
@@ -152,13 +152,13 @@ var compiled=false;
 function compiledBook(B){var w=el("div","bk");w.appendChild(el("h2",null,"كتاب أمي"));var any=false;
 QS.forEach(function(q,i){var a=(B.a[i]||"").trim();if(a){any=true;w.appendChild(el("h3",null,q));w.appendChild(el("p",null,a))}});
 B.r.forEach(function(r){any=true;w.appendChild(el("h3",null,"وصفة: "+r.n));w.appendChild(el("p",null,r.t))});
-if(!any)w.appendChild(el("p","empty","الكتاب فاضي. ارجع واكتب أول جواب."));
+if(!any)w.appendChild(el("p","empty","هنا تبدأ حكاية كتابك؛ احفظ أول إجابة من أمك."));
 view.appendChild(w);
 view.appendChild(el("p","pledge noprint","لحفظ الكتاب كملف PDF: من أعلى صفحة التطبيق اختر Export ثم PDF."));
 var b=el("button","btn noprint","رجوع للتعديل");b.type="button";b.onclick=function(){compiled=false;render()};view.appendChild(b)}
 function book(){var B=S.book=S.book||{a:{},r:[]};if(compiled)return compiledBook(B);
-view.appendChild(el("h2",null,"اسأل أمك واكتب جوابها"));
-view.appendChild(el("p","sub","اختر سؤال، اسألها، واكتب جوابها بكلماتها. بيتحفظ تلقائي."));
+view.appendChild(el("h2",null,"افتح معها حديثًا... واحفظ حكايتها"));
+view.appendChild(el("p","sub","اسألها بهدوء، واترك لها مساحة تحكي. كلماتها اليوم كنزٌ لك غدًا."));
 QS.forEach(function(q,i){var c=el("div","note");c.appendChild(el("p","q",q));var t=el("textarea");t.value=B.a[i]||"";t.setAttribute("aria-label",q);t.oninput=function(){B.a[i]=t.value;save()};c.appendChild(t);view.appendChild(c)});
 view.appendChild(el("h2",null,"وصفات أمي"));
 var n=el("input","f");n.placeholder="اسم الأكلة";n.setAttribute("aria-label","اسم الأكلة");
