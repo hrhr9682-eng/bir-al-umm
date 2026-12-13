@@ -113,8 +113,36 @@ function faithCenter(){
  const sel=document.createElement('select');sel.className='fld';sel.setAttribute('aria-label','اختاري السورة');
  SURAHS.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' - سورة '+n;sel.appendChild(o)});
  sel.value='1';body.appendChild(sel);
- const audio=player('https://cdn.mp3quran.net/audio/mahmoud-husary/r1/001.mp3','القارئ: محمود خليل الحصري — رواية حفص عن عاصم');
- sel.onchange=()=>{audio.pause();audio.src='https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'+String(sel.value).padStart(3,'0')+'.mp3';audio.load();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
+ const reciterSel=document.createElement('select');reciterSel.className='fld';reciterSel.setAttribute('aria-label','اختاري القارئ');
+ const wantedReciters=[
+  {key:'maher',name:'ماهر المعيقلي',terms:['ماهر المعيقلي','Maher Al Muaiqly','Maher Al-Muaiqly']},
+  {key:'shuraim',name:'سعود الشريم',terms:['سعود الشريم','Saud Al Shuraim','Saud Al-Shuraim']},
+  {key:'basit',name:'عبد الباسط عبد الصمد',terms:['عبد الباسط عبد الصمد','Abdul Basit','Abdulbasit']},
+  {key:'afasy',name:'مشاري العفاسي',terms:['مشاري العفاسي','مشاري راشد','Mishary Alafasy','Mishary Rashid']},
+  {key:'husary',name:'محمود خليل الحصري',terms:['محمود خليل الحصري','Mahmoud Khalil Al-Hussary','Mahmoud Al Hussary']},
+  {key:'minshawi',name:'محمد صديق المنشاوي',terms:['محمد صديق المنشاوي','Mohamed Siddiq Al-Minshawi','Minshawi']}
+ ];
+ const reciterServers={husary:'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'};
+ let currentReciter='husary';
+ try{currentReciter=localStorage.getItem('birQuranReciter')||'husary'}catch(e){}
+ wantedReciters.forEach(r=>{const o=document.createElement('option');o.value=r.key;o.textContent=r.name;reciterSel.appendChild(o)});
+ reciterSel.value=currentReciter;
+ body.appendChild(reciterSel);
+ const audio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
+ const setQuranTrack=()=>{audio.pause();audio.src=(reciterServers[currentReciter]||reciterServers.husary)+String(sel.value).padStart(3,'0')+'.mp3';audio.load();const label=audio.parentElement.querySelector('p');if(label)label.textContent='القارئ: '+(wantedReciters.find(r=>r.key===currentReciter)||wantedReciters[4]).name};
+ sel.onchange=()=>{setQuranTrack();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
+ reciterSel.onchange=()=>{currentReciter=reciterSel.value;try{localStorage.setItem('birQuranReciter',currentReciter)}catch(e){}setQuranTrack();toast('تم اختيار القارئ '+reciterSel.options[reciterSel.selectedIndex].text)};
+ fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>{if(!r.ok)throw new Error('reciters');return r.json()}).then(data=>{
+  const all=data.reciters||[];
+  wantedReciters.forEach(w=>{
+   const found=all.find(r=>w.terms.some(term=>((r.name||'')+' '+(r.name_latin||'')).toLowerCase().includes(term.toLowerCase())));
+   if(!found||!found.moshaf||!found.moshaf.length)return;
+   const read=found.moshaf.find(m=>Number(m.surah_total)>=114)||found.moshaf[0];
+   if(read&&read.server)reciterServers[w.key]=read.server;
+  });
+  if(!reciterServers[currentReciter])currentReciter='husary';
+  reciterSel.value=currentReciter;setQuranTrack();
+ }).catch(()=>{reciterSel.value='husary';currentReciter='husary';setQuranTrack()});
  heading('🌿 الأذكار بصوت الشيخ مشاري العفاسي');
  const morning=player('https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1434_Azkar_AlSba7.mp3','أذكار الصباح — الشيخ مشاري راشد العفاسي');
  const evening=player('https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1434_Azkar_AlMsa.mp3','أذكار المساء — الشيخ مشاري راشد العفاسي');
