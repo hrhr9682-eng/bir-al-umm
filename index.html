@@ -41,6 +41,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <button class="tag" id="tagBtn" style="display:block;width:calc(100% - 32px);font-family:inherit;cursor:pointer">الوالدان… حكاية عمر وحب لا ينتهي</button><div style="text-align:center;font-size:15px;color:#8e0f4a;margin:10px 0 6px">بطاقات ورسائل وهدايا للوالدين بدقيقة</div>
 <button class="cta" id="cardBtn">✦ صمّمي بطاقة للوالدين
 <button class="cta ch" id="chBtn">🔥 تحدي اليوم</button>
+<button class="cta" id="heartMsgBtn">♡ رسالة من القلب</button>
 <div class="grid" id="grid"></div>
 <div class="foot">لأن الوالدين يستحقان كل الحب والاهتمام</div>
 <button class="gift" data-k="gifts">★ دلّي غيرك على الخير</button>
@@ -69,12 +70,31 @@ const fill=()=>{box.innerHTML='';const nm=k==='msg'?getName():'';s.l.forEach(t0=
 if(k==='msg'){const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='اكتبي اسم الوالد أو الوالدة لتخصيص الرسائل';i.value=getName();i.oninput=()=>{setName(i.value.trim());fill()};body.appendChild(i)}
 body.appendChild(box);fill();
 panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
+function heartMessage(){
+pt.textContent='رسالة من القلب';body.innerHTML='';
+const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري لمن تحبين أن تكتبي، وخذي لحظة لتقولي ما في قلبك.';body.appendChild(intro);
+const choices=document.createElement('div');choices.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0';
+const area=document.createElement('textarea');area.className='fld';area.rows=6;area.style.cssText='min-height:150px;line-height:1.9;resize:vertical';
+const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px';
+const samples={
+mother:'أمي الحبيبة، يا أحنّ قلب وأجمل نعمة في حياتي… مهما حاولت أن أعبّر، تبقى كلمات الدنيا قليلة أمام حبك وتعبك ودعائك. الله يحفظك ويطوّل بعمرك ويجعل أيامك كلها فرح وراحة. أحبك من كل قلبي. ❤️',
+father:'أبي الغالي، يا سندي وفخري وأمان عمري… شكراً لكل تعب بذلته وكل حب منحتني إياه. وجودك نعمة أعتز بها، وأسأل الله أن يحفظك ويمدّك بالصحة والعافية ويجزيك عني كل خير. أحبك. 💙',
+both:'أمي وأبي، أنتما أجمل عطايا الله وأغلى ما أملك… شكراً لكل لحظة حب وتعب ودعاء، ولكل شيء صنعتماه لأجلي. أسأل الله أن يحفظكما ويملأ قلبيكما راحة وسعادة، وأن يقدرني دائماً على برّكما وإسعادكما. أحبكما كثيراً. ❤️'
+};
+function choose(k,label){area.value=samples[k];choices.querySelectorAll('button').forEach(b=>b.classList.toggle('big',b.dataset.choice===k));}
+[['mother','أمي ❤️'],['father','أبي 💙'],['both','كليهما ❤️']].forEach(([k,label])=>{const b=chip(label,()=>choose(k,label));b.dataset.choice=k;choices.appendChild(b)});
+body.append(choices,area,actions);
+actions.append(chip('نسخ الرسالة',()=>copyTxt(area.value)),chip('مشاركة الرسالة',()=>shareTxt(area.value),true));
+choose('mother','أمي ❤️');
+panel.classList.add('on');body.scrollTop=0;
+}
 function shut(){panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 async function share(){const u='https://hrhr9682-eng.github.io/bir-al-umm/';const d={title:'بِرّ الوالدين',text:'تطبيق بِرّ الوالدين — لأن الوالدين يستحقان كل الحب والاهتمام',url:u};try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name==='AbortError')return}const fb='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)+'&quote='+encodeURIComponent(d.text);try{window.location.href=fb}catch(e){toast('انسخي رابط التطبيق وشاركيه على فيسبوك: '+u)}}
 let fs=19;function size(n){fs=Math.min(28,Math.max(15,fs+n*2));document.documentElement.style.setProperty('--fs',fs+'px');toast('حجم الخط '+fs)}
 function settings(){pt.textContent='الإعدادات';body.innerHTML='';const mk=(t,f)=>{const b=document.createElement('button');b.className='next';b.style.cssText='width:80%;margin:0 auto 14px';b.textContent=t;b.onclick=f;body.appendChild(b)};nameFld();mk('تكبير الخط',()=>size(1));mk('تصغير الخط',()=>size(-1));mk('مشاركة التطبيق',share);panel.classList.add('on');body.scrollTop=0}
+document.getElementById('heartMsgBtn').onclick=heartMessage;
 document.getElementById('shareBtn').onclick=share;document.getElementById('cardBtn').onclick=cards;document.getElementById('chBtn').onclick=challenge;
 const TASKS=['اتصل بأمك أو أبيك اليوم واطمئن عليهما','قبّل رأس أمك وأبيك أو يد أحدهما','اكتب لوالديك رسالة شكر قصيرة','حضّر لهما وجبتهما المفضلة','استمع لحكاية من ذكرياتهما دون مقاطعة','ساعدهما في مهمة منزلية قبل أن يطلبا','ادعُ لهما بالصحة والعافية بعد كل صلاة','اجلس معهما عشر دقائق بدون جوال','أحضر لهما وردة أو شيئاً يفرحهما','اسألهما عن أمنية وحاول تحقيقها','اشكرهما أمام العائلة','التقط معهما صورة جميلة واحتفظ بها','اعتذر لهما عن أي موقف أزعجهما','حضّر لهما كوب شاي أو قهوة بيدك','خذهما في نزهة قصيرة إلى مكان يحبانه','اكتب أجمل ما تعلمته من والديك','اتصل بهما فيديو إذا كنت بعيداً','رتّب لهما شيئاً كان يتعبهما','اقرأ لهما آيات من القرآن أو استمع معهما','اسمع نصيحتهما وقل لهما شكراً','تصدّق بنية برّ والديك','شاركهما ضحكة أو ذكرى جميلة','اسألهما عن أجمل يوم في حياتهما','نادِ كل واحد منهما بأحب الألقاب إلى قلبه','تعلّم منهما وصفة أو مهارة','اجلس بقربهما وامنحهما وقتك','اشكرهما على تضحية قدّماها لك','تفقّد صحتهما واحتياجاتهما','ادعُ لوالديك دعاءً من قلبك','قل لهما: أحبكما يا أمي وأبي بصوت مسموع'];
 const MILES={3:'🌟 ثلاثة أيام متواصلة!',7:'🌹 أسبوع كامل من البرّ!',14:'💖 أسبوعان من العطاء!',30:'👑 شهر كامل! جزاك الله خيراً'};
