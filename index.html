@@ -42,6 +42,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <button class="cta" id="cardBtn">✦ صمّمي بطاقة للوالدين
 <button class="cta ch" id="chBtn">🔥 تحدي اليوم</button>
 <button class="cta" id="heartMsgBtn">♡ رسالة من القلب</button>
+<button class="cta" id="faithBtn">☪ القرآن الكريم والأذكار</button>
 <div class="grid" id="grid"></div>
 <div class="foot">لأن الوالدين يستحقان كل الحب والاهتمام</div>
 <button class="gift" data-k="gifts">★ دلّي غيرك على الخير</button>
@@ -88,6 +89,46 @@ actions.append(chip('نسخ الرسالة',()=>copyTxt(area.value)),chip('مش�
 choose('mother','أمي ❤️');
 panel.classList.add('on');body.scrollTop=0;
 }
+
+const SURAHS=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
+const AZKAR=[
+['أذكار الصباح','أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.'],
+['أذكار المساء','أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.'],
+['التسبيح','سبحان الله وبحمده، سبحان الله العظيم.'],
+['الاستغفار','أستغفر الله العظيم وأتوب إليه.'],
+['الصلاة على النبي ﷺ','اللهم صل وسلم على نبينا محمد.'],
+['ذكر جامع','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير.']
+];
+const FAITH_DUAS=[
+'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا.',
+'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ.',
+'اللهم أعنّي على برّ والديّ، وأدخل السرور على قلبيهما، واحفظهما برحمتك.'
+];
+function sayFaith(t){
+ if(!('speechSynthesis' in window)){toast('ميزة القراءة الصوتية غير متاحة على هذا الجهاز');return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.88;u.pitch=1;speechSynthesis.speak(u)}catch(e){toast('تعذّر تشغيل الصوت على هذا الجهاز')}
+}
+function faithCenter(){
+ pt.textContent='القرآن الكريم والأذكار';body.innerHTML='';
+ const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى تلاوة القرآن، واقرئي الأذكار والأدعية. الصوت اختياري ويبدأ عند الضغط على تشغيل.';body.appendChild(intro);
+ const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
+ heading('📖 القرآن الكريم');
+ const sel=document.createElement('select');sel.className='fld';sel.setAttribute('aria-label','اختاري السورة');
+ SURAHS.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' - سورة '+n;sel.appendChild(o)});
+ sel.value='1';body.appendChild(sel);
+ const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.style.cssText='width:100%;margin:8px 0 14px';audio.src='https://cdn.mp3quran.net/audio/mahmoud-husary/r1/001.mp3';body.appendChild(audio);
+ const info=document.createElement('p');info.className='note';info.textContent='القارئ: محمود خليل الحصري — رواية حفص عن عاصم';body.appendChild(info);
+ sel.onchange=()=>{audio.pause();audio.src='https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'+String(sel.value).padStart(3,'0')+'.mp3';audio.load();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
+ heading('🌿 الأذكار');
+ AZKAR.forEach(([name,txt])=>{const c=document.createElement('div');c.className='item';const h=document.createElement('b');h.textContent=name;const p=document.createElement('p');p.textContent=txt;p.style.margin='8px 0';const b=chip('🔊 استمع للذكر',()=>sayFaith(txt));c.append(h,p,b);body.appendChild(c)});
+ heading('🤲 أدعية للوالدين');
+ FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0 0 10px';c.append(p,chip('🔊 استمع للدعاء',()=>sayFaith(txt)));body.appendChild(c)});
+ const welcome=chip('🌸 استمع إلى ذكر ترحيبي',()=>sayFaith('أهلاً بك، سبحان الله والحمد لله ولا إله إلا الله والله أكبر.'));welcome.classList.add('big');welcome.style.display='block';welcome.style.margin='14px auto';body.appendChild(welcome);
+ const stop=chip('إيقاف الصوت',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();audio.pause();toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='8px auto';body.appendChild(stop);
+ panel.classList.add('on');body.scrollTop=0;
+}
+document.getElementById('faithBtn').onclick=faithCenter;
+
 function shut(){panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -109,7 +150,7 @@ const r=document.createElement('div');r.style.cssText='display:flex;gap:10px;mar
 [['🔥',i.streak,'أيام متواصلة'],['✅',i.s.total||0,'تحدٍ منجز'],['⭐',(i.s.total||0)*10,'نقطة']].forEach(a=>{const c=document.createElement('div');c.className='item';c.style.cssText='flex:1;margin:0;padding:12px 4px;font-size:14px;line-height:1.5';c.innerHTML='<div style="font-size:26px">'+a[0]+'</div><b style="font-size:22px">'+a[1]+'</b><div>'+a[2]+'</div>';r.appendChild(c)});body.appendChild(r);
 const c=document.createElement('div');c.className='item';c.innerHTML=i.done?'<div style="font-size:42px">🌹</div>أحسنت! أنجزت تحدي اليوم.<br>ارجع بكرة لتحدٍ جديد وحافظ على أيامك المتواصلة.':'<div style="font-size:42px">💝</div><b>'+TASKS[n]+'</b>';body.appendChild(c);
 const w=document.createElement('div');w.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
-if(!i.done)w.appendChild(chip('أنجزته ✓',()=>{const s=chLoad();s.streak=i.streak+1;s.last=i.t;s.total=(s.total||0)+1;chSave(s);chLabel();challenge();if(MILES[s.streak])toast(MILES[s.streak])},1));
+if(!i.done)w.appendChild(chip('أنجزته ✓',()=>{const s=chLoad();s.streak=i.streak+1;s.last=i.t;s.total=(s.total||0)+1;chSave(s);chLabel();challenge();if(MILES[s.streak])toast(MILES[s.streak]);if(localStorage.getItem('faithChallengeSound')!=='off')sayFaith('الله أكبر، بارك الله فيك، وجزاك الله خيراً على برّ والديك.')},1));
 w.appendChild(chip('شارك التطبيق',share));body.appendChild(w);panel.classList.add('on');body.scrollTop=0}
 chLabel();
 const THEMES=[{n:'ملكي',bg:['#a3135a','#5a0630'],ink:'#fff',ac:'#f4c95d',img:1},{n:'كريمي',bg:['#fff8f0','#fbe0d6'],ink:'#6d0a3a',ac:'#b9821f',img:1},{n:'ليلي',bg:['#1c1233','#3b1a4f'],ink:'#fff4d6',ac:'#f4c95d',night:1},{n:'وردي',bg:['#ffd1dc','#f58fb0'],ink:'#5a0630',ac:'#8e0f4a',fr:'#fff'}];
