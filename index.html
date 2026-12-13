@@ -163,7 +163,7 @@ const FAITH_DUAS=[
 ];
 function faithCenter(){
  pt.textContent='القرآن الكريم والأذكار';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى القرآن الكريم بصوت القارئ الذي تختارينه، وإلى أذكار الصباح والمساء بصوت الشيخ ماهر المعيقلي. اضغطي تشغيل للاستماع.';body.appendChild(intro);
+ const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى القرآن الكريم بصوت الشيخ محمود خليل الحصري، وإلى أذكار الصباح والمساء بصوت الشيخ مشاري العفاسي. كل صوت يبدأ عند الضغط على تشغيل.';body.appendChild(intro);
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
  const player=(src,label)=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=label;p.style.margin='0 0 8px';const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.cssText='width:100%';a.src=src;c.append(p,a);body.appendChild(c);return a};
  heading('📖 القرآن الكريم');
@@ -200,8 +200,8 @@ function faithCenter(){
   if(!reciterServers[currentReciter])currentReciter='husary';
   reciterSel.value=currentReciter;setQuranTrack();
  }).catch(()=>{reciterSel.value='husary';currentReciter='husary';setQuranTrack()});
- heading('🌿 أذكار الصباح والمساء بصوت الشيخ ماهر المعيقلي');
- const adhkarAudio=player('https://mqalaty.net/wp-content/uploads/2022/06/%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D8%A7%D8%B0%D9%83%D8%A7%D8%B1-%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD-%D9%88%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%A1-%D8%A8%D8%B5%D9%88%D8%AA-%D9%85%D8%A7%D9%87%D8%B1-%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D9%82%D9%84%D9%8A-mp3.mp3','تسجيل أذكار الصباح والمساء — الشيخ ماهر المعيقلي');
+ heading('🌿 أذكار الصباح والمساء بصوت الشيخ مشاري العفاسي');
+ const adhkarAudio=player('https://www.ashefaa.com/ruqia/Azkar/mishery-azkar.mp3','تسجيل أذكار الصباح والمساء — الشيخ مشاري العفاسي');
  [audio,adhkarAudio].forEach(a=>a.addEventListener('play',()=>[audio,adhkarAudio].forEach(other=>{if(other!==a)other.pause()})));
  heading('📿 الأذكار مكتوبة كاملة');
  AZKAR.forEach(group=>{
