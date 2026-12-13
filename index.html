@@ -104,27 +104,26 @@ const FAITH_DUAS=[
 'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ.',
 'اللهم أعنّي على برّ والديّ، وأدخل السرور على قلبيهما، واحفظهما برحمتك.'
 ];
-function sayFaith(t){
- if(!('speechSynthesis' in window)){toast('ميزة القراءة الصوتية غير متاحة على هذا الجهاز');return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.88;u.pitch=1;speechSynthesis.speak(u)}catch(e){toast('تعذّر تشغيل الصوت على هذا الجهاز')}
-}
 function faithCenter(){
  pt.textContent='القرآن الكريم والأذكار';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى تلاوة القرآن، واقرئي الأذكار والأدعية. الصوت اختياري ويبدأ عند الضغط على تشغيل.';body.appendChild(intro);
+ const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى القرآن الكريم بصوت الشيخ محمود خليل الحصري، وإلى أذكار الصباح والمساء بصوت الشيخ مشاري العفاسي. كل صوت يبدأ عند الضغط على تشغيل.';body.appendChild(intro);
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
+ const player=(src,label)=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=label;p.style.margin='0 0 8px';const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.cssText='width:100%';a.src=src;c.append(p,a);body.appendChild(c);return a};
  heading('📖 القرآن الكريم');
  const sel=document.createElement('select');sel.className='fld';sel.setAttribute('aria-label','اختاري السورة');
  SURAHS.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' - سورة '+n;sel.appendChild(o)});
  sel.value='1';body.appendChild(sel);
- const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.style.cssText='width:100%;margin:8px 0 14px';audio.src='https://cdn.mp3quran.net/audio/mahmoud-husary/r1/001.mp3';body.appendChild(audio);
- const info=document.createElement('p');info.className='note';info.textContent='القارئ: محمود خليل الحصري — رواية حفص عن عاصم';body.appendChild(info);
+ const audio=player('https://cdn.mp3quran.net/audio/mahmoud-husary/r1/001.mp3','القارئ: محمود خليل الحصري — رواية حفص عن عاصم');
  sel.onchange=()=>{audio.pause();audio.src='https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'+String(sel.value).padStart(3,'0')+'.mp3';audio.load();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
- heading('🌿 الأذكار');
- AZKAR.forEach(([name,txt])=>{const c=document.createElement('div');c.className='item';const h=document.createElement('b');h.textContent=name;const p=document.createElement('p');p.textContent=txt;p.style.margin='8px 0';const b=chip('🔊 استمع للذكر',()=>sayFaith(txt));c.append(h,p,b);body.appendChild(c)});
+ heading('🌿 الأذكار بصوت الشيخ مشاري العفاسي');
+ const morning=player('https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1434_Azkar_AlSba7.mp3','أذكار الصباح — الشيخ مشاري راشد العفاسي');
+ const evening=player('https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1434_Azkar_AlMsa.mp3','أذكار المساء — الشيخ مشاري راشد العفاسي');
+ [audio,morning,evening].forEach(a=>a.addEventListener('play',()=>[audio,morning,evening].forEach(other=>{if(other!==a)other.pause()})));
+ heading('📿 أذكار مكتوبة');
+ AZKAR.forEach(([name,txt])=>{const c=document.createElement('div');c.className='item';const h=document.createElement('b');h.textContent=name;const p=document.createElement('p');p.textContent=txt;p.style.margin='8px 0';c.append(h,p);body.appendChild(c)});
  heading('🤲 أدعية للوالدين');
- FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0 0 10px';c.append(p,chip('🔊 استمع للدعاء',()=>sayFaith(txt)));body.appendChild(c)});
- const welcome=chip('🌸 استمع إلى ذكر ترحيبي',()=>sayFaith('أهلاً بك، سبحان الله والحمد لله ولا إله إلا الله والله أكبر.'));welcome.classList.add('big');welcome.style.display='block';welcome.style.margin='14px auto';body.appendChild(welcome);
- const stop=chip('إيقاف الصوت',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();audio.pause();toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='8px auto';body.appendChild(stop);
+ FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0';c.append(p);body.appendChild(c)});
+ const stop=chip('إيقاف الصوت',()=>{[audio,morning,evening].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);
  panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('faithBtn').onclick=faithCenter;
