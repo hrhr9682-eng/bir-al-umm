@@ -137,7 +137,7 @@ const ar=row();ar.appendChild(chip('مشاركة البطاقة',shareCard,1));a
 const n=document.createElement('p');n.className='note';n.textContent='لحفظ الصورة اضغط مطولاً عليها';body.appendChild(n);
 panel.classList.add('on');body.scrollTop=0;render()}
 let NM=null;
-function getName(){if(NM!==null)return NM;try{return localStorage.getItem('birName')||''}catch(e){return''}}
+function getName(){if(NM!==null)return NM;return ''}
 function setName(v){NM=v;try{localStorage.setItem('birName',v)}catch(e){}st.name=v;tagText()}
 function tagText(){const n=getName();document.getElementById('tagBtn').innerHTML=(n?'أهلنا '+n:'الوالدان')+'… حكاية عمر وحب لا ينتهي'+(n?'':'<small style="display:block;font-weight:700;font-size:13px;opacity:.75;margin-top:4px">✎ اضغط لإضافة اسم الوالدين</small>')}
 function nameFld(){const l=document.createElement('p');l.className='note';l.style.margin='0 0 6px';l.textContent='اسم الوالدين (يظهر في الواجهة والبطاقات)';const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='مثال: أحمد وأمينة';i.value=getName();i.oninput=()=>setName(i.value.trim());body.append(l,i)}
