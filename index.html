@@ -135,7 +135,7 @@ function faithCenter(){
  fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>{if(!r.ok)throw new Error('reciters');return r.json()}).then(data=>{
   const all=data.reciters||[];
   wantedReciters.forEach(w=>{
-   const found=all.find(r=>w.terms.some(term=>((r.name||'')+' '+(r.name_latin||'')).toLowerCase().includes(term.toLowerCase())));
+   const found=all.find(r=>w.terms.some(term=>term.toLowerCase().split(/\\s+/).every(token=>((r.name||'')+' '+(r.name_latin||'')).toLowerCase().includes(token))));
    if(!found||!found.moshaf||!found.moshaf.length)return;
    const read=found.moshaf.find(m=>Number(m.surah_total)>=114)||found.moshaf[0];
    if(read&&read.server)reciterServers[w.key]=read.server;
