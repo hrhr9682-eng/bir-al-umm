@@ -204,14 +204,21 @@ function faithCenter(){
  const adhkarAudio=player('https://www.ashefaa.com/ruqia/Azkar/mishery-azkar.mp3','تسجيل أذكار الصباح والمساء — الشيخ مشاري العفاسي');
  [audio,adhkarAudio].forEach(a=>a.addEventListener('play',()=>[audio,adhkarAudio].forEach(other=>{if(other!==a)other.pause()})));
  heading('📿 الأذكار مكتوبة كاملة');
- AZKAR.forEach(group=>{
+ AZKAR.forEach((group,groupIndex)=>{
   heading(group.title);
-  group.items.forEach(([name,txt,count])=>{
-   const c=document.createElement('div');c.className='item';
-   const h=document.createElement('b');h.textContent=name;
-   const p=document.createElement('p');p.textContent=txt;p.style.cssText='margin:8px 0;line-height:1.9';
-   const small=document.createElement('small');small.textContent='عدد المرات: '+count;small.style.cssText='color:var(--berry);font-weight:800';
-   c.append(h,p,small);body.appendChild(c);
+  group.items.forEach(([name,txt,count],itemIndex)=>{
+   const c=document.createElement('div');c.className='item';c.style.cssText='padding:10px;margin:9px 0';
+   const toggle=document.createElement('button');toggle.type='button';toggle.style.cssText='width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:inherit;text-align:right;padding:5px;cursor:pointer;font:inherit';
+   const icon=document.createElement('span');icon.textContent=['📿','🌙','🤲','✨','📖','💗'][itemIndex%6];icon.style.cssText='width:42px;height:42px;min-width:42px;border-radius:14px;background:rgba(190,70,115,.12);display:grid;place-items:center;font-size:22px';
+   const title=document.createElement('b');title.textContent=name;title.style.cssText='flex:1;color:var(--berry)';
+   const arrow=document.createElement('span');arrow.textContent='＋';arrow.style.cssText='font-size:20px;color:var(--berry)';
+   toggle.append(icon,title,arrow);
+   const details=document.createElement('div');details.hidden=true;details.style.cssText='padding:10px 5px 4px';
+   const p=document.createElement('p');p.textContent=txt;p.style.cssText='margin:8px 0;line-height:2';
+   const small=document.createElement('small');small.textContent='عدد المرات: '+count;small.style.cssText='display:inline-block;color:var(--berry);font-weight:800;background:rgba(190,70,115,.10);padding:6px 10px;border-radius:12px';
+   details.append(p,small);
+   toggle.addEventListener('click',()=>{details.hidden=!details.hidden;arrow.textContent=details.hidden?'＋':'−'});
+   c.append(toggle,details);body.appendChild(c);
   });
  });
  heading('🤲 أدعية للوالدين');
