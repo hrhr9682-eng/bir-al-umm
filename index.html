@@ -146,7 +146,7 @@ const FAITH_DUAS=[
 ];
 function faithCenter(){
  pt.textContent='القرآن الكريم والأذكار';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى القرآن الكريم بصوت الشيخ محمود خليل الحصري، وإلى أذكار الصباح والمساء بصوت الشيخ ماهر المعيقلي. كل صوت يبدأ عند الضغط على تشغيل.';body.appendChild(intro);
+ const intro=document.createElement('div');intro.className='item';intro.textContent='استمعي إلى القرآن الكريم بصوت القارئ الذي تختارينه، وإلى أذكار الصباح والمساء بصوت الشيخ ماهر المعيقلي. اضغطي تشغيل للاستماع.';body.appendChild(intro);
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
  const player=(src,label)=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=label;p.style.margin='0 0 8px';const a=document.createElement('audio');a.controls=true;a.preload='none';a.style.cssText='width:100%';a.src=src;c.append(p,a);body.appendChild(c);return a};
  heading('📖 القرآن الكريم');
