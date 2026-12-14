@@ -457,15 +457,15 @@ function faithCenter(){
    toggle.append(icon,title,arrow);
    const details=document.createElement('div');details.hidden=true;details.style.cssText='padding:10px 5px 4px';
    const p=document.createElement('p');p.textContent=txt;p.style.cssText='margin:8px 0;line-height:2';
-   const small=document.createElement('small');small.textContent='عدد المرات: '+target;small.style.cssText='display:inline-block;color:var(--berry);font-weight:800;background:rgba(190,70,115,.10);padding:6px 10px;border-radius:12px';
+   const small=document.createElement('small');small.textContent=target===1?'مرة واحدة':'عدد المرات: '+target;small.style.cssText='display:inline-block;color:var(--berry);font-weight:800;background:rgba(190,70,115,.10);padding:6px 10px;border-radius:12px';
    const counter=document.createElement('div');counter.style.cssText='display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px';
    const value=document.createElement('strong');value.style.cssText='min-width:76px;padding:9px 12px;border-radius:14px;background:rgba(190,70,115,.12);color:var(--berry);font-size:20px';
    const status=document.createElement('div');status.style.cssText='width:100%;font-size:14px;font-weight:800;color:var(--berry);min-height:22px';
    const makeCounterButton=(label,style,action)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText=style;button.addEventListener('click',action);return button};
-   const plus=makeCounterButton('＋ كرّرتُ الذكر','border:0;border-radius:18px;padding:10px 18px;background:var(--berry);color:white;font:800 16px Tajawal;cursor:pointer',()=>{if(current<target){playDhikrTap();current++;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}});
+   const plus=makeCounterButton(target===1?'✓ تم الذكر':'＋ كرّرتُ الذكر','border:0;border-radius:18px;padding:10px 18px;background:var(--berry);color:white;font:800 16px Tajawal;cursor:pointer',()=>{if(current<target){playDhikrTap();current++;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}});
    const minus=makeCounterButton('−','border:1px solid var(--gold);border-radius:50%;width:40px;height:40px;background:var(--card);color:var(--berry);font-size:20px;cursor:pointer',()=>{if(current>0){current--;azkarCounts[key]=current;saveAzkarCounts();updateCounter()}});
    const reset=makeCounterButton('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:8px 12px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer',()=>{current=0;azkarCounts[key]=0;saveAzkarCounts();updateCounter()});
-   function updateCounter(){value.textContent=current+' / '+target;status.textContent=current>=target?'✓ اكتمل الذكر، تقبّل الله منكِ':'بعد تكرار الذكر، اضغطي «كرّرتُ الذكر» لتسجيله';plus.disabled=current>=target;plus.style.opacity=plus.disabled?'.55':'1'}
+   function updateCounter(){value.textContent=current+' / '+target;status.textContent=current>=target?'✓ اكتمل الذكر، تقبّل الله منكِ':(target===1?'بعد قراءة الذكر، اضغطي «تم الذكر» لتسجيله':'بعد تكرار الذكر، اضغطي «كرّرتُ الذكر» لتسجيله');plus.disabled=current>=target;plus.style.opacity=plus.disabled?'.55':'1'}
    counter.append(minus,value,plus,reset,status);updateCounter();
    details.append(p,small,counter);
    toggle.addEventListener('click',()=>{details.hidden=!details.hidden;arrow.textContent=details.hidden?'＋':'−'});
