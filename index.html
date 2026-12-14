@@ -76,6 +76,26 @@ const SECS=[
 {k:'frame',t:'براويز مميزة',i:'frame',l:['برواز «أمي وأبي… أجمل نعمة».','برواز بصورة العائلة وعبارة «دام عزكما».','برواز «رضاكما غايتي».','برواز بتاريخ مميز واسم الوالدين.']},
 {k:'gifts',t:'دلّي غيرك على الخير',i:'msg',l:['سُئل النبي ﷺ: من أحق الناس بحسن صحبتي؟ فقال: «أمك، ثم أمك، ثم أمك، ثم أبوك». فكن من الواصلين.','شاركي هذا التطبيق مع من تحبين لتنالي الأجر معهم.','جرّبت تطبيق بِرّ الوالدين وعجبني، شاركوه مع أهلكم وأحبابكم.','هدايا نفاش مشكّلة بالاسم وبحسب الطلب، تواصلوا مع صفحة شام الكرامة.']}];
 
+let prayerAlertTimings=null,prayerAlertTimer=null;
+const PRAYER_ALERTS=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+function runPrayerAlertCheck(){
+ if(!prayerAlertTimings||typeof Notification==='undefined'||Notification.permission!=='granted')return;
+ let prefs={};try{prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
+ if(!prefs.enabled)return;
+ const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0'),today=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
+ PRAYER_ALERTS.forEach(([key,label])=>{
+  if(prefs[key]===false)return;
+  const time=String(prayerAlertTimings[key]||'').split(' ')[0];
+  if(time!==hh+':'+mm)return;
+  const stamp=today+'-'+key;let sent=[];try{sent=JSON.parse(localStorage.getItem('birPrayerAlertsSent')||'[]')}catch(e){}
+  if(sent.includes(stamp))return;
+  try{new Notification('حان الآن وقت صلاة '+label,{body:'تقبّل الله طاعتكم 🌙',silent:true,tag:stamp});sent.push(stamp);localStorage.setItem('birPrayerAlertsSent',JSON.stringify(sent.slice(-30)))}catch(e){}
+ });
+}
+function startPrayerAlerts(timings){
+ prayerAlertTimings=timings;
+ if(!prayerAlertTimer)prayerAlertTimer=setInterval(runPrayerAlertCheck,10000);
+}
 function initHomePrayer(){
  const g=document.getElementById('homeGregorian'),h=document.getElementById('homeHijri'),times=document.getElementById('homePrayerTimes'),place=document.getElementById('homePrayerPlace'),openBtn=document.getElementById('homePrayerOpen');
  try{const now=new Date();g.textContent=new Intl.DateTimeFormat('ar-JO',{day:'numeric',month:'long',year:'numeric'}).format(now);h.textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){g.textContent=new Date().toLocaleDateString('ar');h.textContent='غير متاح على هذا المتصفح'}
@@ -204,11 +224,38 @@ function prayerCenter(){
  const load=chip('عرض مواقيت الصلاة',()=>loadCity());const locate=chip('📍 تحديد موقعي',()=>useLocation());
  actions.append(load,locate);body.append(city,country,actions,status,results);
  const names=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+ const alertBox=document.createElement('div');alertBox.className='item';alertBox.style.cssText='text-align:right;margin:12px 0';
+ const alertTitle=document.createElement('b');alertTitle.textContent='🔔 تنبيهات وقت الصلاة بدون صوت';alertBox.appendChild(alertTitle);
+ const alertHint=document.createElement('p');alertHint.textContent='تظهر كإشعار عادي عندما يكون التطبيق مفتوحاً.';alertHint.style.cssText='font-size:13px;line-height:1.8;margin:7px 0';alertBox.appendChild(alertHint);
+ let alertPrefs={};try{alertPrefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
+ const masterLabel=document.createElement('label');masterLabel.style.cssText='display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:800';
+ const master=document.createElement('input');master.type='checkbox';master.checked=!!alertPrefs.enabled;masterLabel.append(master,document.createTextNode('تفعيل تنبيهات الصلاة'));alertBox.appendChild(masterLabel);
+ const prayerChecks=[];
+ names.forEach(([key,label])=>{
+  const row=document.createElement('label');row.style.cssText='display:inline-flex;align-items:center;gap:6px;margin:5px 12px 5px 0';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=alertPrefs[key]!==false;row.append(cb,document.createTextNode(label));alertBox.appendChild(row);prayerChecks.push([key,cb]);
+ });
+ const alertStatus=document.createElement('div');alertStatus.style.cssText='font-size:12px;color:var(--berry);margin-top:8px';alertBox.appendChild(alertStatus);
+ function saveAlertPrefs(){const p={enabled:master.checked};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);localStorage.setItem('birPrayerAlerts',JSON.stringify(p))}
+ master.addEventListener('change',async()=>{
+  if(master.checked){
+   if(!('Notification'in window)){master.checked=false;alertStatus.textContent='هذا المتصفح لا يدعم الإشعارات.';return}
+   if(Notification.permission!=='granted'){
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted'){master.checked=false;alertStatus.textContent='لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح.';saveAlertPrefs();return}
+   }
+   alertStatus.textContent='تم تفعيل التنبيهات. ستعمل أثناء بقاء التطبيق مفتوحاً.';
+  }else alertStatus.textContent='تم إيقاف تنبيهات الصلاة.';
+  saveAlertPrefs();
+ });
+ prayerChecks.forEach(([k,cb])=>cb.addEventListener('change',saveAlertPrefs));
+ body.append(city,country,actions,status,alertBox,results);
  function localDate(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
  function display(data,place){
   results.innerHTML='';
   const timings=data&&data.data&&data.data.timings;
   if(!timings)throw new Error('لم تصل مواقيت الصلاة من المصدر.');
+  startPrayerAlerts(timings);
   const date=data.data.date||{};
   const hijri=date.hijri;
   const dateLine=document.createElement('div');dateLine.className='item';dateLine.style.textAlign='center';
