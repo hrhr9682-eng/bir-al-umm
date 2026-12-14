@@ -371,9 +371,6 @@ function faithCenter(){
   if(!reciterServers[currentReciter])currentReciter='husary';
   reciterSel.value=currentReciter;setQuranTrack();
  }).catch(()=>{reciterSel.value='husary';currentReciter='husary';setQuranTrack()});
- heading('🌿 أذكار الصباح والمساء بصوت الشيخ مشاري العفاسي');
- const adhkarAudio=player('https://www.ashefaa.com/ruqia/Azkar/mishery-azkar.mp3','تسجيل أذكار الصباح والمساء — الشيخ مشاري العفاسي');
- [audio,adhkarAudio].forEach(a=>a.addEventListener('play',()=>[audio,adhkarAudio].forEach(other=>{if(other!==a)other.pause()})));
  heading('📿 الأذكار مكتوبة كاملة');
  const AZKAR_COUNT_KEY='birAzkarCounts';
  let azkarCounts={};try{azkarCounts=JSON.parse(localStorage.getItem(AZKAR_COUNT_KEY))||{}}catch(e){}
