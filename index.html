@@ -65,6 +65,7 @@ let idx={};
 SECS.slice(0,6).forEach(s=>{const b=document.createElement('button');b.className='btn';b.innerHTML='<span class="ic">'+ICONS[s.i]+'</span><span>'+s.t+'</span>';b.onclick=()=>open(s.k);grid.appendChild(b)});
 const prayerBtn=document.createElement('button');prayerBtn.className='btn';prayerBtn.innerHTML='<span class="ic">🕌</span><span>مواقيت الصلاة</span>';prayerBtn.onclick=prayerCenter;grid.appendChild(prayerBtn);
 const qiblaBtn=document.createElement('button');qiblaBtn.className='btn';qiblaBtn.innerHTML='<span class="ic">🕋</span><span>اتجاه القبلة</span>';qiblaBtn.onclick=qiblaCenter;grid.appendChild(qiblaBtn);
+const tasbeehBtn=document.createElement('button');tasbeehBtn.className='btn';tasbeehBtn.innerHTML='<span class="ic">📿</span><span>المسبحة الإلكترونية</span>';tasbeehBtn.onclick=tasbeehCenter;grid.appendChild(tasbeehBtn);
 document.querySelector('.gift').onclick=()=>open('gifts');
 function open(k){const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
 const pers=(x,n)=>{let y=x.replace(/^يا أمي، /,'يا '+n+'، ').replace(/^أمي، /,n+'، ').replace(/يا أمي/,'يا '+n);return y===x?n+'، '+x:y};
@@ -75,6 +76,30 @@ body.appendChild(box);fill();
 panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
 
 
+
+function tasbeehCenter(){
+ pt.textContent='المسبحة الإلكترونية 📿';body.innerHTML='';
+ const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري الذكر، واضغطي على الزر مع كل مرة ترددينه فيها. سيُحفظ عدّك على هذا الجهاز.';body.appendChild(intro);
+ const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختاري الذكر');
+ ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
+ body.appendChild(select);
+ const card=document.createElement('div');card.className='item';card.style.cssText='text-align:center;padding:24px 14px;margin-top:14px';
+ const label=document.createElement('div');label.style.cssText='font-size:19px;font-weight:800;color:var(--berry);margin-bottom:12px';
+ const value=document.createElement('div');value.style.cssText='font-size:56px;font-weight:800;color:var(--deep);direction:ltr;line-height:1.3;margin:10px 0 18px;font-variant-numeric:tabular-nums';
+ const plus=document.createElement('button');plus.type='button';plus.textContent='＋ تسبيحة';plus.style.cssText='width:100%;max-width:260px;border:2px solid var(--gold);border-radius:22px;padding:17px;background:linear-gradient(160deg,var(--berry),var(--deep));color:white;font:800 20px Tajawal;cursor:pointer';
+ const controls=document.createElement('div');controls.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px';
+ const make=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='border:1px solid var(--gold);border-radius:16px;padding:10px 18px;background:var(--card);color:var(--berry);font:700 15px Tajawal;cursor:pointer';b.addEventListener('click',fn);return b};
+ const minus=make('− إنقاص',()=>{if(counts[select.value]>0){counts[select.value]--;save();update()}});
+ const reset=make('إعادة ضبط',()=>{counts[select.value]=0;save();update()});
+ controls.append(minus,reset);card.append(label,value,plus,controls);body.appendChild(card);
+ const KEY='birTasbeehCounts';let counts={};try{counts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(counts))}catch(e){}}
+ function update(){label.textContent=select.value;value.textContent=String(counts[select.value]||0)}
+ plus.addEventListener('click',()=>{counts[select.value]=(Number(counts[select.value])||0)+1;save();update()});
+ select.addEventListener('change',update);update();
+ const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='لكل ذكر عدّ مستقل، ويمكنك الرجوع إليه لاحقاً على الجهاز نفسه.';body.appendChild(note);
+ panel.classList.add('on');body.scrollTop=0;try{location.hash='tasbeeh'}catch(e){}
+}
 function qiblaCenter(){
  pt.textContent='اتجاه القبلة 🕋';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='وجّهي هاتفك بشكل أفقي، واسمحي بالوصول إلى موقعك والبوصلة إن طلب الهاتف ذلك.';body.appendChild(intro);
