@@ -5,6 +5,10 @@
 <title>بِرّ الوالدين</title><meta property="og:image" content="https://hrhr9682-eng.github.io/bir-al-umm/cover.jpg">
 <meta name="claude:search" content="تطبيق عربي لبر الوالدين بواجهة وردية وذهبية: رسائل للأم والأب، أدعية، أفكار يومية، بطاقات إهداء وتحديات للبر.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8e0f4a">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--berry:#8e0f4a;--deep:#5a0630;--gold:#d9a441;--blush:#fbe6e6;--rose:#f2a7b8;--ink:#3b0a24;--card:#fff8f3;
@@ -88,7 +92,12 @@ function initHomePrayer(){
   times.innerHTML='';
   labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=String(data.data.timings[key]||'—').split(' ')[0];cell.append(name,value);times.appendChild(cell)});
   place.textContent='المواقيت حسب '+(saved.city||city)+(saved.country?'، '+saved.country:'، الأردن');
- }).catch(()=>{place.textContent='تعذّر تحميل المواقيت حالياً. افتحي قسم مواقيت الصلاة للتحديث.'});
+  try{localStorage.setItem('birLastTimings',JSON.stringify({t:data.data.timings,p:place.textContent}))}catch(e){}
+ }).catch(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('birLastTimings')||'null')}catch(e){}
+  if(c&&c.t){const L=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];times.innerHTML='';
+   L.forEach(([k,l])=>{const cell=document.createElement('div');cell.className='home-time';const n=document.createElement('span');n.textContent=l;const v=document.createElement('b');v.textContent=String(c.t[k]||'—').split(' ')[0];cell.append(n,v);times.appendChild(cell)});
+   place.textContent=c.p+' (آخر مواقيت محفوظة)'}
+  else{place.textContent='تعذّر تحميل المواقيت حالياً. افتحي قسم مواقيت الصلاة للتحديث.'}});
 }
 const grid=document.getElementById('grid'),panel=document.getElementById('panel'),body=document.getElementById('pbody'),pt=document.getElementById('ptitle');
 let idx={};
@@ -132,7 +141,7 @@ function tasbeehCenter(){
 }
 function qiblaCenter(){
  pt.textContent='اتجاه القبلة 🕋';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='يمكنك تحديد موقعك تلقائياً، أو اختيار مدينتك يدوياً إذا لم يسمح المتصفح بتحديد الموقع.';body.appendChild(intro);
+ const intro=document.createElement('div');intro.className='item';intro.textContent='وجّهي هاتفك بشكل أفقي، واسمحي بالوصول إلى موقعك والبوصلة إن طلب الهاتف ذلك.';body.appendChild(intro);
  const compass=document.createElement('div');compass.style.cssText='width:230px;height:230px;max-width:70vw;max-height:70vw;border:5px solid var(--gold);border-radius:50%;margin:20px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
  const north=document.createElement('b');north.textContent='ش';north.style.cssText='position:absolute;top:10px;color:var(--berry);font-size:18px';
  const arrow=document.createElement('div');arrow.textContent='➤';arrow.style.cssText='font-size:76px;color:var(--berry);transform:rotate(0deg);transition:transform .15s;filter:drop-shadow(0 2px 2px #d9a441)';
@@ -140,17 +149,13 @@ function qiblaCenter(){
  compass.append(north,arrow,center);body.appendChild(compass);
  const degree=document.createElement('div');degree.style.cssText='text-align:center;font-size:24px;font-weight:800;color:var(--berry);margin:8px';
  const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.8';
- const city=document.createElement('select');city.className='fld';city.setAttribute('aria-label','اختاري المدينة لحساب القبلة');city.style.cssText='width:100%;margin:8px 0';
- city.innerHTML='<option value="">اختاري المدينة يدوياً</option><option value="31.9539,35.9106">عمّان</option><option value="32.0728,36.0880">الزرقاء</option><option value="32.5556,35.8500">إربد</option><option value="29.5321,35.0063">العقبة</option><option value="32.0392,35.7272">السلط</option><option value="31.1800,35.7048">الكرك</option>';
- const manual=chip('حساب القبلة حسب المدينة',()=>{if(!city.value){status.textContent='اختاري مدينتك أولاً.';return}const p=city.value.split(',').map(Number);bearing=bearingToKaaba(p[0],p[1]);paint();status.textContent='تم حساب اتجاه القبلة حسب المدينة المختارة. حرّكي الهاتف إذا كانت البوصلة مدعومة.'});
- manual.style.display='block';manual.style.margin='8px auto';
- const btn=chip('📍 تحديد موقعي تلقائياً',start);btn.style.display='block';btn.style.margin='12px auto';
- body.append(degree,status,city,manual,btn);
+ const btn=chip('📍 تحديد موقعي وحساب القبلة',start);btn.style.display='block';btn.style.margin='12px auto';
+ body.append(degree,status,btn);
  let bearing=null,heading=null,active=false;
  function paint(){
-  degree.textContent=bearing===null?'اختاري مدينتك أو حددي موقعك':('زاوية القبلة: '+Math.round(bearing)+'° من الشمال');
-  if(heading!==null){arrow.style.transform='rotate('+((bearing-heading+360)%360)+'deg)';status.textContent='تم حساب القبلة. إذا كان حساس البوصلة يعمل، سيتحرك السهم مع تدوير الهاتف.'}
-  else if(bearing!==null){arrow.style.transform='rotate('+bearing+'deg)';status.textContent='اتجاه القبلة محسوب بالنسبة إلى الشمال. قد لا يدعم المتصفح قراءة بوصلة الهاتف.'}
+  degree.textContent=bearing===null?'بانتظار تحديد الموقع':('زاوية القبلة: '+Math.round(bearing)+'° من الشمال');
+  if(heading!==null){arrow.style.transform='rotate('+((bearing-heading+360)%360)+'deg)';status.textContent='البوصلة تعمل. حرّكي الهاتف ببطء حتى يتجه السهم إلى القبلة.'}
+  else {arrow.style.transform='rotate('+bearing+'deg)';status.textContent='هذه زاوية القبلة بالنسبة إلى الشمال. إذا لم تتحرك البوصلة، فهاتفك لا يرسل اتجاهه للمتصفح.'}
  }
  function bearingToKaaba(lat,lon){
   const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon);
@@ -160,40 +165,31 @@ function qiblaCenter(){
  function onOrientation(e){
   let h=null;
   if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
-  else if(typeof e.alpha==='number'&&e.alpha!==null){
-   h=(360-e.alpha)%360;
-   if(screen.orientation&&typeof screen.orientation.angle==='number')h=(h+screen.orientation.angle)%360;
-  }
-  if(h!==null&&Number.isFinite(h)){heading=h;if(bearing!==null)paint()}
+  else if(typeof e.alpha==='number'&&(e.absolute||e.type==='deviceorientation'))h=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
+  if(h!==null){heading=h;paint()}
  }
  async function start(){
-  status.textContent='نطلب إذن تحديد الموقع من الهاتف…';btn.disabled=true;
+  status.textContent='جارٍ تحديد موقعك…';btn.disabled=true;
   try{
-   if(!window.isSecureContext)throw new Error('افتحي التطبيق من رابطه الذي يبدأ بـ https حتى يعمل تحديد الموقع.');
-   if(!navigator.geolocation)throw new Error('المتصفح الحالي لا يتيح تحديد الموقع. اختاري مدينتك يدوياً بالأسفل.');
-   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:60000}));
-   bearing=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);paint();
-   status.textContent='تم تحديد موقعك وحساب اتجاه القبلة. جارٍ تشغيل البوصلة إن كان الهاتف يدعمها…';
+   if(!navigator.geolocation)throw new Error('تحديد الموقع غير متاح في هذا المتصفح.');
+   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    const permission=await DeviceOrientationEvent.requestPermission();
+    if(permission!=='granted')status.textContent='لم تسمحي باستخدام البوصلة؛ سنعرض زاوية القبلة فقط.';
+   }
+   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:300000}));
+   bearing=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);
+   paint();
    if(!active&&typeof DeviceOrientationEvent!=='undefined'){
-    if(typeof DeviceOrientationEvent.requestPermission==='function'){
-     try{const permission=await DeviceOrientationEvent.requestPermission();if(permission!=='granted')throw new Error('لم يتم السماح باستخدام البوصلة.')}
-     catch(err){status.textContent='تم تحديد الموقع، لكن إذن البوصلة غير متاح. زاوية القبلة ظاهرة ويمكنك اختيار المدينة أيضاً.'}
-    }
     window.addEventListener('deviceorientation',onOrientation,true);
     window.addEventListener('deviceorientationabsolute',onOrientation,true);active=true;
    }
-   if(heading!==null)paint();
-   else if(typeof DeviceOrientationEvent==='undefined')status.textContent='تم تحديد الموقع. هذا المتصفح لا يوفّر حساس البوصلة؛ زاوية القبلة ظاهرة بالنسبة إلى الشمال.';
-  }catch(e){
-   if(e&&e.code===1)status.textContent='رفض الهاتف إذن الموقع. اختاري مدينتك من القائمة لحساب القبلة دون GPS.';
-   else if(e&&e.code===2)status.textContent='تعذّر الحصول على إشارة الموقع. فعّلي خدمة الموقع أو اختاري مدينتك من القائمة.';
-   else if(e&&e.code===3)status.textContent='انتهت مهلة تحديد الموقع. جرّبي مرة أخرى أو اختاري مدينتك من القائمة.';
-   else status.textContent=(e&&e.message)||'تعذّر تحديد الموقع. اختاري مدينتك من القائمة لحساب القبلة.';
-  }finally{btn.disabled=false}
+   status.textContent=heading===null?'تم حساب اتجاه القبلة. إذا لم تظهر حركة البوصلة، استخدمي الزاوية المعروضة.':'تم تحديد موقعك وتشغيل البوصلة.';
+  }catch(e){status.textContent=e&&e.code===1?'لم يتم السماح بتحديد الموقع. اسمحي للموقع من إعدادات المتصفح ثم أعيدي المحاولة.':'تعذّر تحديد موقعك. تأكدي من تفعيل الموقع وحاولي مجدداً.'}
+  finally{btn.disabled=false}
  }
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
- if(saved.city&&/zarqa/i.test(saved.city))city.value='32.0728,36.0880';
- else if(saved.city&&/amman/i.test(saved.city))city.value='31.9539,35.9106';
+ if(saved.lat!=null&&saved.lon!=null){bearing=bearingToKaaba(saved.lat,saved.lon);paint();status.textContent='استخدمنا موقعك المحفوظ لحساب زاوية القبلة. اضغطي الزر لتحديث الموقع وتشغيل البوصلة.'}
+ else {degree.textContent='حددي موقعك لعرض زاوية القبلة';status.textContent='يحتاج هذا القسم إلى إذن الموقع، وإذن البوصلة إذا كان هاتفك يدعمها.'}
  panel.classList.add('on');body.scrollTop=0;try{location.hash='qibla'}catch(e){}
 }
 function prayerCenter(){
@@ -431,7 +427,7 @@ function faithCenter(){
  });
  heading('🤲 أدعية للوالدين');
  FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0';c.append(p);body.appendChild(c)});
- const stop=chip('إيقاف الصوت',()=>{[audio,adhkarAudio].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);
+ const stop=chip('إيقاف الصوت',()=>{[audio].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);
  panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('faithBtn').onclick=faithCenter;
@@ -513,4 +509,5 @@ document.getElementById('setBtn').onclick=settings;
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 </script>
 <div style="background:#fff0f5;padding:14px;text-align:center;font-weight:bold;border-radius:12px;margin:12px">حابة تهدي أمك وأبوك شي من قلبك؟<br>بعملك برواز أو تعليقة باسمائهم، برسمة تعبيرية هادية، بدون وجوه، بتحكي عن حبهم بدون ما ترسم ملامحهم.<br>كل غرزة فيها دعوة، وكل لون فيها حنية.<br>معمولة بإيدي، بالنفاش، على مهل، مشان توصلكم فيها روح وحب.<br>اطلبيها من هون، راسليني على صفحتي، <a href="https://www.facebook.com/noorlive123">شام الكرامة</a><div style="border-top:1px solid #d9a441;margin-top:12px;padding:10px 4px 2px;color:#7b3654;font-size:12px;font-weight:700;direction:rtl">© 2026 حسناء عبدالرحمن حاج قدور<br>جميع الحقوق محفوظة. يُمنع نسخ التطبيق أو إعادة نشره أو استغلاله تجارياً دون إذن خطي مسبق.</div></div><!-- republish-pages -->
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/bir-al-umm/OneSignalSDKWorker.js',{scope:'/bir-al-umm/'}).catch(function(){})})}</script>
 </body></html>

@@ -1,0 +1,20 @@
+{
+  "id": "/bir-al-umm/",
+  "name": "بِرّ الوالدين",
+  "short_name": "بِرّ الوالدين",
+  "description": "بطاقات ورسائل وهدايا للوالدين، مع القرآن والأذكار ومواقيت الصلاة واتجاه القبلة والمسبحة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbe6e6",
+  "theme_color": "#8e0f4a",
+  "categories": ["lifestyle", "books"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
