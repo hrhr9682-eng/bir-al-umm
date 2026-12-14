@@ -195,8 +195,7 @@ function qiblaCenter(){
    paint();
   }
  }
- async function start(){
-alert('الزر انكبس');  status.textContent='جارٍ طلب موقعك الآن…';btn.disabled=true;
+ async function start(){;  status.textContent='جارٍ طلب موقعك الآن…';btn.disabled=true;
   try{
    if(!navigator.geolocation)throw new Error('NO_GEO');
    // نطلب الموقع أولاً حتى لا يؤخر طلب إذن البوصلة حساب القبلة.
