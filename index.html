@@ -479,8 +479,13 @@ function faithCenter(){
    osc.onended=()=>ctx.close().catch(()=>{});
   }catch(e){}
  }
- AZKAR.forEach((group,groupIndex)=>{
-  heading(group.title);
+ const azkarTabs=document.createElement('div');azkarTabs.style.cssText='display:flex;gap:10px;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--card);padding:8px;border-radius:16px';
+ const azkarArea=document.createElement('div');
+ const makeAzkarTab=(label,index)=>{const button=chip(label,()=>{azkarArea.innerHTML='';renderAzkarGroup(index);azkarTabs.querySelectorAll('button').forEach((x,i)=>{x.style.background=i===index?'var(--berry)':'var(--card)';x.style.color=i===index?'white':'var(--berry)'})});button.style.flex='1';button.style.padding='12px 8px';button.style.background=index===0?'var(--berry)':'var(--card)';button.style.color=index===0?'white':'var(--berry)';return button};
+ azkarTabs.append(makeAzkarTab('🌅 أذكار الصباح',0),makeAzkarTab('🌙 أذكار المساء',1));body.append(azkarTabs,azkarArea);
+ function renderAzkarGroup(groupIndex){
+  const group=AZKAR[groupIndex];
+  const groupHeading=document.createElement('h3');groupHeading.textContent=group.title;groupHeading.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';azkarArea.appendChild(groupHeading);
   group.items.forEach(([name,txt,count],itemIndex)=>{
    const target=Math.max(1,parseInt(count,10)||1),key=groupIndex+'-'+itemIndex;
    let current=Math.min(target,Math.max(0,Number(azkarCounts[key])||0));
@@ -504,9 +509,10 @@ function faithCenter(){
    counter.append(minus,value,plus,reset,status);updateCounter();
    details.append(p,small,counter);
    toggle.addEventListener('click',()=>{details.hidden=!details.hidden;arrow.textContent=details.hidden?'＋':'−'});
-   c.append(toggle,details);body.appendChild(c);
+   c.append(toggle,details);azkarArea.appendChild(c);
   });
- });
+ }
+ renderAzkarGroup(0);
  heading('🤲 أدعية للوالدين');
  FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0';c.append(p);body.appendChild(c)});
  const stop=chip('إيقاف الصوت',()=>{[audio].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);
