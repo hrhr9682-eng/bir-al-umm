@@ -172,6 +172,7 @@ function qiblaCenter(){
  const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.8';
  const btn=chip('📍 تحديد موقعي وحساب القبلة',start);btn.type='button';btn.style.display='block';btn.style.margin='12px auto';
  body.append(degree,status,btn);
+ btn.onclick=start; 
  let bearing=null,heading=null,active=false;
  function paint(){
   degree.textContent=bearing===null?'بانتظار تحديد الموقع':('زاوية القبلة: '+Math.round(bearing)+'° من الشمال');
