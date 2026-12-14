@@ -21,6 +21,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Prepare isolated local web assets
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest OneSignalSDKWorker.js www/
+          curl --fail --location --silent --show-error https://hrhr9682-eng.github.io/bir-al-umm/icon-192.png --output www/icon-192.png
+          curl --fail --location --silent --show-error https://hrhr9682-eng.github.io/bir-al-umm/icon-512.png --output www/icon-512.png
+          test -s www/index.html
+          test -s www/manifest.webmanifest
+          test -s www/icon-192.png
+          test -s www/icon-512.png
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
