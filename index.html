@@ -66,6 +66,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <div class="top"><button class="close" id="close" aria-label="إغلاق">✕</button><h2 id="ptitle"></h2></div>
 <div class="body" id="pbody"></div>
 </div>
+<script src="./native-prayer.bundle.js"></script>
 <script>
 const ICONS={'msg': '<svg viewBox="0 0 64 64"><rect x="7" y="15" width="50" height="35" rx="5" fill="#fff4e8" stroke="#d9a441" stroke-width="1.4"/><path d="M8 19l24 18 24-18" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/><path d="M32 52C23 45 21 41 21 38a5.500 5.500 0 0 1 11-1.600 5.500 5.500 0 0 1 11 1.600c0 3-2 7-11 14z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1" transform="translate(0,-5)"/></svg>', 'story': '<svg viewBox="0 0 64 64"><path d="M5 19v31c10-3 21-3 27 1 6-4 17-4 27-1V19" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M32 17C25 13 15 13 8 16v30c8-3 18-3 24 1z" fill="#fff4e8" stroke="#d9a441" stroke-width="1.4"/><path d="M32 17c7-4 17-4 24-1v30c-8-3-18-3-24 1z" fill="#fff4e8" stroke="#d9a441" stroke-width="1.4"/><path d="M13 23c5-1.500 10-1 14 1M13 29c5-1.500 10-1 14 1M13 35c5-1.500 10-1 14 1" stroke="#e5c28a" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M44 38c-6-4-8-7-8-9.500a3.800 3.800 0 0 1 8-1 3.800 3.800 0 0 1 8 1c0 2.500-2 5.500-8 9.500z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1"/></svg>', 'gift': '<svg viewBox="0 0 64 64"><rect x="11" y="30" width="42" height="26" rx="3" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1"/><rect x="7" y="21" width="50" height="11" rx="3" fill="#ff7aa5" stroke="#9c1b4f" stroke-width="1"/><rect x="28" y="21" width="8" height="35" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M32 21C25 6 11 12 20 21zM32 21C39 6 53 12 44 21z" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><circle cx="32" cy="20" r="3.500" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/></svg>', 'dua': '<svg viewBox="0 0 64 64"><circle cx="32" cy="7" r="3.500" fill="none" stroke="#d9a441" stroke-width="2"/><path d="M32 10v5M23 20l4-6h10l4 6z" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M21 20h22v24a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4z" fill="url(#gl)" stroke="#d9a441" stroke-width="1.600"/><path d="M32 25c5 6 6 10 0 16-6-6-5-10 0-16z" fill="url(#fl)"/><path d="M27 20v28M37 20v28" stroke="#d9a441" stroke-width="1.200"/><rect x="19" y="47" width="26" height="6" rx="2" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M26 53l-2 5h16l-2-5" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/></svg>', 'idea': '<svg viewBox="0 0 64 64"><g stroke="#ffd36b" stroke-width="2.200" stroke-linecap="round"><path d="M32 3v4M10 12l3 3M54 12l-3 3M5 30h4M55 30h4"/></g><path d="M32 9a17 17 0 0 1 10 31v5H22v-5A17 17 0 0 1 32 9z" fill="url(#gl)" stroke="#d9a441" stroke-width="1.600"/><rect x="22" y="45" width="20" height="5" rx="2" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><rect x="25" y="51" width="14" height="5" rx="2.500" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M32 36c-6-4-8-7-8-9.500a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 2.500-2 5.500-8 9.500z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1"/></svg>', 'frame': '<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="5" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><rect x="13" y="13" width="38" height="38" rx="2" fill="#fff4e8" stroke="#a8741a" stroke-width="1"/><circle cx="32" cy="29" r="7" fill="#8e0f4a"/><path d="M18 50c1-10 7-13 14-13s13 3 14 13z" fill="#8e0f4a"/><path d="M47 48c-4-3-5-5-5-6.500a2.500 2.500 0 0 1 5-.6 2.500 2.500 0 0 1 5 .6c0 1.500-1 3.500-5 6.500z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1" transform="translate(2,0)"/></svg>'};
 const SECS=[
@@ -265,8 +266,25 @@ function prayerCenter(){
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=alertPrefs[key]!==false;row.append(cb,document.createTextNode(label));alertBox.appendChild(row);prayerChecks.push([key,cb]);
  });
  const alertStatus=document.createElement('div');alertStatus.style.cssText='font-size:12px;color:var(--berry);margin-top:8px';alertBox.appendChild(alertStatus);
- function saveAlertPrefs(){const p={enabled:master.checked};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);localStorage.setItem('birPrayerAlerts',JSON.stringify(p))}
+ function saveAlertPrefs(){
+  const p={enabled:master.checked};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);
+  localStorage.setItem('birPrayerAlerts',JSON.stringify(p));
+  if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()&&window.__birCurrentPrayerTimings){
+   window.NativePrayerNotifications.scheduleToday(window.__birCurrentPrayerTimings,p).then(result=>{
+    alertStatus.textContent=p.enabled?'تم تجهيز '+result.scheduled+' تنبيهات صلاة على هذا الجهاز.':'تم إيقاف تنبيهات الصلاة.';
+   }).catch(error=>{alertStatus.textContent=error.message||'تعذرت جدولة تنبيهات الصلاة.'});
+  }
+ }
  master.addEventListener('change',async()=>{
+  if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
+   try{
+    if(master.checked)await window.NativePrayerNotifications.requestPermission();
+    saveAlertPrefs();
+    if(window.__birCurrentPrayerTimings)await window.NativePrayerNotifications.scheduleToday(window.__birCurrentPrayerTimings,{enabled:master.checked,...Object.fromEntries(prayerChecks.map(([k,cb])=>[k,cb.checked]))});
+    alertStatus.textContent=master.checked?'تم تفعيل تنبيهات الصلاة على هذا الجهاز.':'تم إيقاف تنبيهات الصلاة.';
+   }catch(error){master.checked=false;saveAlertPrefs();alertStatus.textContent=error.message||'تعذر تفعيل الإشعارات.'}
+   return;
+  }
   if(master.checked){
    if(!('Notification'in window)){master.checked=false;alertStatus.textContent='هذا المتصفح لا يدعم الإشعارات.';return}
    try{
@@ -306,7 +324,16 @@ function prayerCenter(){
   results.innerHTML='';
   const timings=data&&data.data&&data.data.timings;
   if(!timings)throw new Error('لم تصل مواقيت الصلاة من المصدر.');
+  window.__birCurrentPrayerTimings=timings;
   startPrayerAlerts(timings);
+  try {
+   const prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}');
+   if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
+    window.NativePrayerNotifications.scheduleToday(timings,prefs).then(result=>{
+     if(alertStatus)alertStatus.textContent=prefs.enabled?'تم تجهيز '+result.scheduled+' تنبيهات صلاة على هذا الجهاز.':'تنبيهات الصلاة متوقفة.';
+    }).catch(error=>{if(alertStatus)alertStatus.textContent=error.message||'تعذرت جدولة تنبيهات الصلاة.'});
+   }
+  } catch(error) {}
   const date=data.data.date||{};
   const hijri=date.hijri;
   const dateLine=document.createElement('div');dateLine.className='item';dateLine.style.textAlign='center';
