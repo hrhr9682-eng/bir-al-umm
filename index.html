@@ -63,6 +63,7 @@ const SECS=[
 const grid=document.getElementById('grid'),panel=document.getElementById('panel'),body=document.getElementById('pbody'),pt=document.getElementById('ptitle');
 let idx={};
 SECS.slice(0,6).forEach(s=>{const b=document.createElement('button');b.className='btn';b.innerHTML='<span class="ic">'+ICONS[s.i]+'</span><span>'+s.t+'</span>';b.onclick=()=>open(s.k);grid.appendChild(b)});
+const prayerBtn=document.createElement('button');prayerBtn.className='btn';prayerBtn.innerHTML='<span class="ic">🕌</span><span>مواقيت الصلاة</span>';prayerBtn.onclick=prayerCenter;grid.appendChild(prayerBtn);
 document.querySelector('.gift').onclick=()=>open('gifts');
 function open(k){const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
 const pers=(x,n)=>{let y=x.replace(/^يا أمي، /,'يا '+n+'، ').replace(/^أمي، /,n+'، ').replace(/يا أمي/,'يا '+n);return y===x?n+'، '+x:y};
@@ -71,6 +72,67 @@ const fill=()=>{box.innerHTML='';const nm=k==='msg'?getName():'';s.l.forEach(t0=
 if(k==='msg'){const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='اكتبي اسم الوالد أو الوالدة لتخصيص الرسائل';i.value=getName();i.oninput=()=>{setName(i.value.trim());fill()};body.appendChild(i)}
 body.appendChild(box);fill();
 panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
+
+function prayerCenter(){
+ pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
+ const intro=document.createElement('div');intro.className='item';intro.textContent='تابعي مواقيت الصلاة في مدينتك حول العالم، وحدّثي موقعك متى شئتِ.';body.appendChild(intro);
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
+ const city=document.createElement('input');city.className='fld';city.placeholder='المدينة — مثال: Amman';city.value=saved.city||'Amman';city.setAttribute('aria-label','المدينة');
+ const country=document.createElement('input');country.className='fld';country.placeholder='الدولة — مثال: Jordan';country.value=saved.country||'Jordan';country.setAttribute('aria-label','الدولة');
+ const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;color:var(--berry);font-weight:700';
+ const results=document.createElement('div');
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0';
+ const load=chip('عرض مواقيت الصلاة',()=>loadCity());const locate=chip('📍 تحديد موقعي',()=>useLocation());
+ actions.append(load,locate);body.append(city,country,actions,status,results);
+ const names=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+ function localDate(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
+ function display(data,place){
+  results.innerHTML='';
+  const timings=data&&data.data&&data.data.timings;
+  if(!timings)throw new Error('لم تصل مواقيت الصلاة من المصدر.');
+  const date=data.data.date||{};
+  const hijri=date.hijri;
+  const dateLine=document.createElement('div');dateLine.className='item';dateLine.style.textAlign='center';
+  dateLine.textContent=place+(hijri&&hijri.date?' • '+hijri.date+' '+(hijri.month&&hijri.month.ar||'')+' '+(hijri.year||'هـ'):'');
+  results.appendChild(dateLine);
+  names.forEach(([key,label])=>{const card=document.createElement('div');card.className='item';card.style.cssText='display:flex;align-items:center;justify-content:space-between;margin:8px 0;padding:14px 18px';const n=document.createElement('b');n.textContent=label;n.style.color='var(--berry)';const t=document.createElement('strong');t.textContent=String(timings[key]||'—').split(' ')[0];t.style.cssText='font-size:20px;color:var(--deep);direction:ltr';card.append(n,t);results.appendChild(card)});
+  const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='قد تختلف المواقيت دقائق قليلة عن تقويم المسجد أو الجهة الرسمية في منطقتك.';results.appendChild(note);
+ }
+ async function loadCity(){
+  const c=city.value.trim(),co=country.value.trim();if(!c||!co){status.textContent='اكتبي اسم المدينة والدولة أولاً.';return}
+  status.textContent='جارٍ جلب المواقيت…';load.disabled=true;
+  try{
+   const method=(co.toLowerCase()==='jordan'||co==='الأردن')?'&method=23':'';
+   const url='https://api.aladhan.com/v1/timingsByCity/'+localDate()+'?city='+encodeURIComponent(c)+'&country='+encodeURIComponent(co)+method;
+   const res=await fetch(url);if(!res.ok)throw new Error('تعذّر الاتصال بمصدر المواقيت.');
+   const data=await res.json();if(data.code!==200)throw new Error(data.status||'لم يتم العثور على المدينة.');
+   localStorage.setItem('birPrayerLocation',JSON.stringify({city:c,country:co}));
+   display(data,c+'، '+co);status.textContent='تم تحديث المواقيت';
+  }catch(e){status.textContent='لم نتمكن من جلب المواقيت. تأكدي من كتابة اسم المدينة والدولة بالإنجليزية ثم حاولي مجدداً.'}
+  finally{load.disabled=false}
+ }
+ async function useLocation(){
+  if(!navigator.geolocation){status.textContent='تحديد الموقع غير مدعوم في هذا المتصفح.';return}
+  status.textContent='بانتظار السماح بتحديد موقعك…';locate.disabled=true;
+  navigator.geolocation.getCurrentPosition(async pos=>{
+   try{
+    const lat=pos.coords.latitude,lon=pos.coords.longitude;
+    const res=await fetch('https://api.aladhan.com/v1/timings/'+localDate()+'?latitude='+lat+'&longitude='+lon);
+    if(!res.ok)throw new Error();
+    const data=await res.json();if(data.code!==200)throw new Error();
+    localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:'موقعي الحالي',country:''}));
+    city.value='';country.value='';display(data,'مواقيت موقعي الحالي');status.textContent='تم تحديد موقعك وتحديث المواقيت';
+   }catch(e){status.textContent='تعذّر جلب المواقيت لموقعك. حاولي مرة أخرى أو اختاري المدينة يدوياً.'}
+   finally{locate.disabled=false}
+  },()=>{status.textContent='لم يتم السماح بالوصول للموقع. يمكنك اختيار المدينة والدولة يدوياً.';locate.disabled=false},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+ }
+ panel.classList.add('on');body.scrollTop=0;try{location.hash='prayer-times'}catch(e){}
+ const last=saved.lat!=null&&saved.lon!=null;
+ if(last){
+  city.value='';country.value='';
+  status.textContent='الموقع السابق محفوظ. اضغطي «تحديد موقعي» لتحديث المواقيت، أو اكتبي مدينة أخرى.';
+ }else loadCity();
+}
 function heartMessage(){
 pt.textContent='رسالة من القلب';body.innerHTML='';
 const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري لمن تحبين أن تكتبي، وخذي لحظة لتقولي ما في قلبك.';body.appendChild(intro);
