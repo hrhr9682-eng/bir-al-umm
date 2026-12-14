@@ -97,6 +97,14 @@ function startPrayerAlerts(timings){
  prayerAlertTimings=timings;
  if(!prayerAlertTimer)prayerAlertTimer=setInterval(runPrayerAlertCheck,10000);
 }
+function formatPrayerClock(value){
+ const raw=String(value||'').split(' ')[0];
+ const match=raw.match(/^(\\d{1,2}):(\\d{2})/);
+ if(!match)return raw||'—';
+ let hour=Number(match[1]);const minute=match[2];const suffix=hour<12?'ص':'م';
+ hour=hour%12||12;
+ return String(hour).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+':'+minute.replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' '+suffix;
+}
 function initHomePrayer(){
  const g=document.getElementById('homeGregorian'),h=document.getElementById('homeHijri'),times=document.getElementById('homePrayerTimes'),place=document.getElementById('homePrayerPlace'),openBtn=document.getElementById('homePrayerOpen');
  try{const now=new Date();g.textContent=new Intl.DateTimeFormat('ar-JO',{day:'numeric',month:'long',year:'numeric'}).format(now);h.textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){g.textContent=new Date().toLocaleDateString('ar');h.textContent='غير متاح على هذا المتصفح'}
@@ -111,12 +119,12 @@ function initHomePrayer(){
   if(data.code!==200||!data.data||!data.data.timings)throw new Error();
   const labels=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
   times.innerHTML='';
-  labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=String(data.data.timings[key]||'—').split(' ')[0];cell.append(name,value);times.appendChild(cell)});
+  labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=formatPrayerClock(data.data.timings[key]);cell.append(name,value);times.appendChild(cell)});
   place.textContent='المواقيت حسب '+(saved.city||city)+(saved.country?'، '+saved.country:'، الأردن');
   try{localStorage.setItem('birLastTimings',JSON.stringify({t:data.data.timings,p:place.textContent}))}catch(e){}
  }).catch(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('birLastTimings')||'null')}catch(e){}
   if(c&&c.t){const L=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];times.innerHTML='';
-   L.forEach(([k,l])=>{const cell=document.createElement('div');cell.className='home-time';const n=document.createElement('span');n.textContent=l;const v=document.createElement('b');v.textContent=String(c.t[k]||'—').split(' ')[0];cell.append(n,v);times.appendChild(cell)});
+   L.forEach(([k,l])=>{const cell=document.createElement('div');cell.className='home-time';const n=document.createElement('span');n.textContent=l;const v=document.createElement('b');v.textContent=formatPrayerClock(c.t[k]);cell.append(n,v);times.appendChild(cell)});
    place.textContent=c.p+' (آخر مواقيت محفوظة)'}
   else{place.textContent='تعذّر تحميل المواقيت حالياً. افتحي قسم مواقيت الصلاة للتحديث.'}});
 }
@@ -296,7 +304,7 @@ function prayerCenter(){
   const dateLine=document.createElement('div');dateLine.className='item';dateLine.style.textAlign='center';
   dateLine.textContent=place+(hijri&&hijri.date?' • '+hijri.date+' '+(hijri.month&&hijri.month.ar||'')+' '+(hijri.year||'هـ'):'');
   results.appendChild(dateLine);
-  names.forEach(([key,label])=>{const card=document.createElement('div');card.className='item';card.style.cssText='display:flex;align-items:center;justify-content:space-between;margin:8px 0;padding:14px 18px';const n=document.createElement('b');n.textContent=label;n.style.color='var(--berry)';const t=document.createElement('strong');t.textContent=String(timings[key]||'—').split(' ')[0];t.style.cssText='font-size:20px;color:var(--deep);direction:ltr';card.append(n,t);results.appendChild(card)});
+  names.forEach(([key,label])=>{const card=document.createElement('div');card.className='item';card.style.cssText='display:flex;align-items:center;justify-content:space-between;margin:8px 0;padding:14px 18px';const n=document.createElement('b');n.textContent=label;n.style.color='var(--berry)';const t=document.createElement('strong');t.textContent=formatPrayerClock(timings[key]);t.style.cssText='font-size:20px;color:var(--deep);direction:ltr';card.append(n,t);results.appendChild(card)});
   const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='قد تختلف المواقيت دقائق قليلة عن تقويم المسجد أو الجهة الرسمية في منطقتك.';results.appendChild(note);
  }
  async function loadCity(){
