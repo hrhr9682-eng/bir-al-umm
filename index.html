@@ -206,10 +206,10 @@ function qiblaCenter(){
   const c=city.value.trim(),co=country.value.trim();if(!c||!co){status.textContent='اكتبي المدينة والدولة أولاً.';return}
   search.disabled=true;status.textContent='جارٍ البحث عن موقع المدينة…';
   try{
-   const url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(c+', '+co)+'&count=5&language=ar&format=json';
+   const url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(c)+'&count=10&language=ar&format=json';
    const res=await fetch(url);if(!res.ok)throw new Error();
    const data=await res.json();const rows=data.results||[];
-   const match=rows.find(x=>(x.country||'').toLowerCase().includes(co.toLowerCase())||(co.toLowerCase()==='jordan'&&x.country_code==='JO'))||rows[0];
+   const countryKey=co.toLowerCase();const match=rows.find(x=>(x.country||'').toLowerCase()===countryKey||(countryKey==='jordan'&&x.country_code==='JO')||(countryKey==='الأردن'&&x.country_code==='JO')||(x.country||'').toLowerCase().includes(countryKey))||(rows.length===1?rows[0]:null);
    if(!match)throw new Error('لم يتم العثور على المدينة. اكتبي اسمها بالإنجليزية.');
    showResult(match.latitude,match.longitude,(match.name||c)+(match.country?', '+match.country:''));
   }catch(e){status.textContent='لم نعثر على المدينة. جرّبي كتابة اسم المدينة والدولة بالإنجليزية أو حددي موقعك الحالي.'}
