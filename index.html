@@ -34,6 +34,17 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .cta{display:block;width:calc(100% - 32px);margin:18px 16px 0;padding:14px;border-radius:22px;border:2px solid #fff3c4;background:linear-gradient(135deg,#fff1b8,#e8b84a 55%,#b9821f);color:var(--deep);font:800 18px 'Tajawal',sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(185,130,31,.4)}.cta:active{transform:scale(.98)}.fld{display:block;width:100%;margin-bottom:10px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);font:700 16px 'Tajawal',sans-serif}.chip{background:var(--card);color:var(--ink);border:1.5px solid var(--gold);border-radius:20px;padding:8px 14px;font:700 14px 'Tajawal',sans-serif;cursor:pointer}.chip.big{background:var(--berry);color:#fff;padding:11px 22px;font-size:16px}.chip:focus-visible,.fld:focus-visible,.cta:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cta.ch{background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;border-color:var(--gold);margin-top:12px;box-shadow:0 6px 14px rgba(90,6,48,.3)}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "0ef80ea2-6e0d-4e89-8dc2-da5e3473bdaf",
+      serviceWorkerPath: "/bir-al-umm/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/bir-al-umm/" }
+    });
+  });
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#b9821f"/></linearGradient><linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9fbd"/><stop offset="1" stop-color="#e0457b"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffc94d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e8452c"/></linearGradient></defs></svg>
