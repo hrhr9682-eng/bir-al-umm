@@ -210,6 +210,7 @@ function qiblaCenter(){
    }
    const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:300000}));
    bearing=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);
+   try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude,updatedAt:Date.now()}))}catch(e){}
    paint();
    if(!active&&typeof DeviceOrientationEvent!=='undefined'){
     window.addEventListener('deviceorientationabsolute',onOrientation,true);
