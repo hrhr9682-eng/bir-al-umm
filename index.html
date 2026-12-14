@@ -241,13 +241,35 @@ function prayerCenter(){
  master.addEventListener('change',async()=>{
   if(master.checked){
    if(!('Notification'in window)){master.checked=false;alertStatus.textContent='هذا المتصفح لا يدعم الإشعارات.';return}
-   if(Notification.permission!=='granted'){
-    const permission=await Notification.requestPermission();
-    if(permission!=='granted'){master.checked=false;alertStatus.textContent='لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح.';saveAlertPrefs();return}
+   try{
+    if(Notification.permission!=='granted'){
+     const permission=await Notification.requestPermission();
+     if(permission!=='granted')throw new Error('لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح.');
+    }
+    await new Promise((resolve,reject)=>{
+     window.OneSignalDeferred=window.OneSignalDeferred||[];
+     window.OneSignalDeferred.push(async function(OneSignal){
+      try{
+       await OneSignal.User.PushSubscription.optIn();
+       resolve();
+      }catch(error){reject(error)}
+     });
+    });
+    alertStatus.textContent='تم تسجيل هذا الهاتف لاستقبال تنبيهات الصلاة. جارٍ استكمال جدولة المواقيت.';
+    saveAlertPrefs();
+   }catch(error){
+    master.checked=false;
+    alertStatus.textContent=error&&error.message?error.message:'تعذّر تسجيل الهاتف للإشعارات. حاولي مرة أخرى.';
+    saveAlertPrefs();
    }
-   alertStatus.textContent='تم تفعيل التنبيهات. ستعمل أثناء بقاء التطبيق مفتوحاً.';
-  }else alertStatus.textContent='تم إيقاف تنبيهات الصلاة.';
-  saveAlertPrefs();
+  }else{
+   alertStatus.textContent='تم إيقاف تنبيهات الصلاة.';
+   saveAlertPrefs();
+   window.OneSignalDeferred=window.OneSignalDeferred||[];
+   window.OneSignalDeferred.push(async function(OneSignal){
+    try{await OneSignal.User.PushSubscription.optOut()}catch(error){}
+   });
+  }
  });
  prayerChecks.forEach(([k,cb])=>cb.addEventListener('change',saveAlertPrefs));
  body.append(city,country,actions,status,alertBox,results);
