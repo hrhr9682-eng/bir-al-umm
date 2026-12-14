@@ -165,7 +165,7 @@ function qiblaCenter(){
  const intro=document.createElement('div');intro.className='item';intro.textContent='وجّهي هاتفك بشكل أفقي، واسمحي بالوصول إلى موقعك والبوصلة إن طلب الهاتف ذلك.';body.appendChild(intro);
  const compass=document.createElement('div');compass.style.cssText='width:230px;height:230px;max-width:70vw;max-height:70vw;border:5px solid var(--gold);border-radius:50%;margin:20px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
  const north=document.createElement('b');north.textContent='ش';north.style.cssText='position:absolute;top:10px;color:var(--berry);font-size:18px';
- const arrow=document.createElement('div');arrow.textContent='➤';arrow.style.cssText='font-size:76px;color:var(--berry);transform:rotate(0deg);transition:transform .15s;filter:drop-shadow(0 2px 2px #d9a441)';
+ const arrow=document.createElement('div');arrow.textContent='➤';arrow.style.cssText='font-size:76px;color:var(--berry);transform:rotate(0deg);transition:transform .22s;filter:drop-shadow(0 2px 2px #d9a441)';
  const center=document.createElement('div');center.textContent='🕋';center.style.cssText='position:absolute;bottom:35px;font-size:24px';
  compass.append(north,arrow,center);body.appendChild(compass);
  const degree=document.createElement('div');degree.style.cssText='text-align:center;font-size:24px;font-weight:800;color:var(--berry);margin:8px';
@@ -186,8 +186,13 @@ function qiblaCenter(){
  function onOrientation(e){
   let h=null;
   if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
-  else if(typeof e.alpha==='number'&&(e.absolute||e.type==='deviceorientation'))h=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
-  if(h!==null){heading=h;paint()}
+  else if(typeof e.alpha==='number'&&(e.absolute||e.type==='deviceorientationabsolute'||!('ondeviceorientationabsolute' in window)))h=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
+  if(h!==null&&Number.isFinite(h)){
+   h=(h+360)%360;
+   if(heading===null)heading=h;
+   else {let delta=((h-heading+540)%360)-180;heading=(heading+delta*0.18+360)%360;}
+   paint();
+  }
  }
  async function start(){
   status.textContent='جارٍ تحديد موقعك…';btn.disabled=true;
@@ -202,8 +207,11 @@ function qiblaCenter(){
    try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude,updatedAt:Date.now()}))}catch(e){}
    paint();
    if(!active&&typeof DeviceOrientationEvent!=='undefined'){
-    window.addEventListener('deviceorientation',onOrientation,true);
-    window.addEventListener('deviceorientationabsolute',onOrientation,true);active=true;
+    const previous=window.__birQiblaOrientationHandler;
+    if(previous){window.removeEventListener('deviceorientation',previous,true);window.removeEventListener('deviceorientationabsolute',previous,true);}
+    window.__birQiblaOrientationHandler=onOrientation;
+    const eventName=('ondeviceorientationabsolute' in window)?'deviceorientationabsolute':'deviceorientation';
+    window.addEventListener(eventName,onOrientation,true);active=true;
    }
    status.textContent=heading===null?'تم حساب اتجاه القبلة. إذا لم تظهر حركة البوصلة، استخدمي الزاوية المعروضة.':'تم تحديد موقعك وتشغيل البوصلة.';
   }catch(e){status.textContent=e&&e.code===1?'لم يتم السماح بتحديد الموقع. اسمحي للموقع من إعدادات المتصفح ثم أعيدي المحاولة.':'تعذّر تحديد موقعك. تأكدي من تفعيل الموقع وحاولي مجدداً.'}
