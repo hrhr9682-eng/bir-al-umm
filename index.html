@@ -198,11 +198,16 @@ function qiblaCenter(){
   status.textContent='جارٍ تحديد موقعك…';btn.disabled=true;
   try{
    if(!navigator.geolocation)throw new Error('تحديد الموقع غير متاح في هذا المتصفح.');
+   // لا نجعل رفض إذن البوصلة يمنع طلب إذن الموقع وحساب القبلة.
    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    const permission=await DeviceOrientationEvent.requestPermission();
-    if(permission!=='granted')status.textContent='لم تسمحي باستخدام البوصلة؛ سنعرض زاوية القبلة فقط.';
+    try{
+     const permission=await DeviceOrientationEvent.requestPermission();
+     if(permission!=='granted')status.textContent='إذن البوصلة غير متاح؛ سنحسب زاوية القبلة من موقعك.';
+    }catch(sensorError){
+     status.textContent='تعذّر تشغيل حساس البوصلة؛ جارٍ تحديد موقعك لحساب زاوية القبلة.';
+    }
    }
-   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:300000}));
+   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}));
    bearing=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);
    try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude,updatedAt:Date.now()}))}catch(e){}
    paint();
