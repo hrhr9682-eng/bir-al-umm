@@ -4,7 +4,8 @@
   "private": true,
   "description": "Temporary Android test wrapper for the Bir Al-Walidayn PWA",
   "scripts": {
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "build:native": "esbuild native-prayer.js --bundle --format=iife --outfile=www/native-prayer.bundle.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
