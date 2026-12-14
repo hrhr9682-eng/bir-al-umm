@@ -172,7 +172,7 @@ function qiblaCenter(){
  const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.8';
  const btn=chip('📍 تحديد موقعي وحساب القبلة',start);btn.style.display='block';btn.style.margin='12px auto';
  body.append(degree,status,btn);
- let bearing=null,heading=null,active=false;
+ let bearing=null,heading=null,active=false,absoluteStreamSeen=false;
  function paint(){
   degree.textContent=bearing===null?'بانتظار تحديد الموقع':('زاوية القبلة: '+Math.round(bearing)+'° من الشمال');
   if(heading!==null){arrow.style.transform='rotate('+((bearing-heading+360)%360)+'deg)';status.textContent='البوصلة تعمل. حرّكي الهاتف ببطء حتى يتجه السهم إلى القبلة.'}
@@ -186,8 +186,19 @@ function qiblaCenter(){
  function onOrientation(e){
   let h=null;
   if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
-  else if(typeof e.alpha==='number'&&(e.absolute||e.type==='deviceorientation'))h=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
-  if(h!==null){heading=h;paint()}
+  else if(typeof e.alpha==='number'&&(e.absolute===true||e.type==='deviceorientationabsolute'))
+   h=(360-e.alpha+(screen.orientation&&screen.orientation.angle||0))%360;
+  if(h===null||!Number.isFinite(h))return;
+  if(e.type==='deviceorientationabsolute')absoluteStreamSeen=true;
+  else if(absoluteStreamSeen)return;
+  h=(h+360)%360;
+  if(heading===null)heading=h;
+  else{
+   const delta=((h-heading+540)%360)-180;
+   if(Math.abs(delta)<1.2)return;
+   heading=(heading+delta*0.18+360)%360;
+  }
+  paint();
  }
  async function start(){
   status.textContent='جارٍ تحديد موقعك…';btn.disabled=true;
@@ -201,8 +212,8 @@ function qiblaCenter(){
    bearing=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);
    paint();
    if(!active&&typeof DeviceOrientationEvent!=='undefined'){
-    window.addEventListener('deviceorientation',onOrientation,true);
-    window.addEventListener('deviceorientationabsolute',onOrientation,true);active=true;
+    window.addEventListener('deviceorientationabsolute',onOrientation,true);
+    window.addEventListener('deviceorientation',onOrientation,true);active=true;
    }
    status.textContent=heading===null?'تم حساب اتجاه القبلة. إذا لم تظهر حركة البوصلة، استخدمي الزاوية المعروضة.':'تم تحديد موقعك وتشغيل البوصلة.';
   }catch(e){status.textContent=e&&e.code===1?'لم يتم السماح بتحديد الموقع. اسمحي للموقع من إعدادات المتصفح ثم أعيدي المحاولة.':'تعذّر تحديد موقعك. تأكدي من تفعيل الموقع وحاولي مجدداً.'}
