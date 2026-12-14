@@ -132,6 +132,7 @@ const grid=document.getElementById('grid'),panel=document.getElementById('panel'
 let idx={};
 SECS.slice(0,6).forEach(s=>{const b=document.createElement('button');b.className='btn';b.innerHTML='<span class="ic">'+ICONS[s.i]+'</span><span>'+s.t+'</span>';b.onclick=()=>open(s.k);grid.appendChild(b)});
 const prayerBtn=document.createElement('button');prayerBtn.className='btn';prayerBtn.innerHTML='<span class="ic">🕌</span><span>مواقيت الصلاة</span>';prayerBtn.onclick=prayerCenter;grid.appendChild(prayerBtn);
+const qiblaBtn=document.createElement('button');qiblaBtn.className='btn';qiblaBtn.innerHTML='<span class="ic">🕋</span><span>اتجاه القبلة</span>';qiblaBtn.onclick=qiblaCenter;grid.appendChild(qiblaBtn);
 
 const tasbeehBtn=document.createElement('button');tasbeehBtn.className='btn';tasbeehBtn.innerHTML='<span class="ic">📿</span><span>المسبحة الإلكترونية</span>';tasbeehBtn.onclick=tasbeehCenter;grid.appendChild(tasbeehBtn);
 document.querySelector('.gift').onclick=()=>open('gifts');
