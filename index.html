@@ -170,7 +170,7 @@ function qiblaCenter(){
  compass.append(north,arrow,center);body.appendChild(compass);
  const degree=document.createElement('div');degree.style.cssText='text-align:center;font-size:24px;font-weight:800;color:var(--berry);margin:8px';
  const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.8';
- const btn=chip('📍 تحديد موقعي وحساب القبلة',null);btn.type='button';btn.style.display='block';btn.style.margin='12px auto';btn.addEventListener('click',()=>{status.textContent='تم الضغط على الزر؛ جارٍ طلب موقعك من الهاتف…';start().catch(()=>{status.textContent='تعذّر تشغيل تحديد الموقع. افتحي إعدادات الموقع في Chrome واسمحي للموقع لهذا الموقع.';});});
+ const btn=chip('📍 تحديد موقعي وحساب القبلة',start);btn.type='button';btn.style.display='block';btn.style.margin='12px auto';
  body.append(degree,status,btn);
  let bearing=null,heading=null,active=false;
  function paint(){
