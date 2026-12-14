@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { Geolocation } from '@capacitor/geolocation';
 
 const prayerIds = [101, 102, 103, 104, 105];
 const prayers = [
@@ -37,6 +38,24 @@ async function requestPermission() {
   }
   await ensureChannel();
   return 'granted';
+}
+
+
+async function getCurrentPosition() {
+  if (!Capacitor.isNativePlatform()) {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('تحديد الموقع غير مدعوم.'));
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 300000 });
+    });
+  }
+  let permission = await Geolocation.checkPermissions();
+  if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
+    permission = await Geolocation.requestPermissions();
+  }
+  if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
+    throw new Error('لم يتم السماح للتطبيق بالوصول إلى الموقع من إعدادات أندرويد.');
+  }
+  return Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 300000 });
 }
 
 async function cancelAll() {
@@ -80,6 +99,7 @@ async function scheduleToday(timings, prefs) {
 window.NativePrayerNotifications = {
   isNative: () => Capacitor.isNativePlatform(),
   requestPermission,
+  getCurrentPosition,
   scheduleToday,
   cancelAll
 };
