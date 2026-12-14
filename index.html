@@ -141,7 +141,7 @@ function tasbeehCenter(){
  pt.textContent='المسبحة الإلكترونية 📿';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري الذكر، واضغطي على الزر مع كل مرة ترددينه فيها. سيُحفظ عدّك على هذا الجهاز.';body.appendChild(intro);
  const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختاري الذكر');
- ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
+ ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد','سبحان الله وبحمده','سبحان الله العظيم','سبحان الله وبحمده سبحان الله العظيم','لا حول ولا قوة إلا بالله','حسبي الله ونعم الوكيل','لا إله إلا أنت سبحانك إني كنت من الظالمين','أستغفر الله العظيم وأتوب إليه','رب اغفر لي وتب علي إنك أنت التواب الرحيم','اللهم اغفر لي وارحمني واهدني وعافني وارزقني','يا حي يا قيوم برحمتك أستغيث','اللهم أعني على ذكرك وشكرك وحسن عبادتك','اللهم صلّ وسلم على نبينا محمد','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','اللهم إنك عفو تحب العفو فاعف عني'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
  body.appendChild(select);
  const card=document.createElement('div');card.className='item';card.style.cssText='text-align:center;padding:24px 14px;margin-top:14px';
  const label=document.createElement('div');label.style.cssText='font-size:19px;font-weight:800;color:var(--berry);margin-bottom:12px';
