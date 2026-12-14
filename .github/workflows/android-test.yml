@@ -32,6 +32,10 @@ jobs:
           test -s www/icon-192.png
           test -s www/icon-512.png
       - run: npm install
+      - name: Bundle native prayer notifications
+        run: |
+          npm run build:native
+          test -s www/native-prayer.bundle.js
       - run: npx cap add android
       - run: npx cap sync android
       - name: Build debug APK
