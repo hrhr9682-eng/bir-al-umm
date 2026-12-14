@@ -209,14 +209,19 @@ function qiblaCenter(){
   try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,country:'',updatedAt:Date.now()}))}catch(e){}
  }
  async function getLocation(){
-  if(!navigator.geolocation){status.textContent='المتصفح لا يدعم تحديد الموقع. اكتبي المدينة والدولة أدناه.';return}
-  locate.disabled=true;status.textContent='جارٍ تحديد موقعك… تأكدي من تشغيل GPS والسماح للموقع في Chrome.';
-  navigator.geolocation.getCurrentPosition(pos=>{showResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي');locate.disabled=false},err=>{
-   locate.disabled=false;
-   if(err.code===1)status.textContent='لم تسمحي بإذن الموقع. اسمحي به من إعدادات Chrome، أو اكتبي المدينة والدولة أدناه.';
-   else if(err.code===2)status.textContent='تعذّر الوصول للموقع. شغّلي GPS أو استخدمي البحث بالمدينة.';
-   else status.textContent='انتهت مهلة تحديد الموقع. جرّبي البحث بالمدينة والدولة أدناه.';
-  },{enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+  locate.disabled=true;status.textContent='جارٍ تحديد موقعك…';
+  try{
+   const pos=window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()
+    ?await window.NativePrayerNotifications.getCurrentPosition()
+    :await new Promise((resolve,reject)=>{
+      if(!navigator.geolocation)return reject(new Error('المتصفح لا يدعم تحديد الموقع.'));
+      navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:300000});
+    });
+   showResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي');
+  }catch(err){
+   if(err&&err.code===1)status.textContent='لم يتم السماح بإذن الموقع. يمكنك السماح به من إعدادات التطبيق أو البحث باسم المدينة.';
+   else status.textContent=(err&&err.message)||'تعذّر تحديد الموقع. شغّلي GPS أو استخدمي البحث بالمدينة.';
+  }finally{locate.disabled=false}
  }
  async function getCity(){
   const c=city.value.trim(),co=country.value.trim();if(!c||!co){status.textContent='اكتبي المدينة والدولة أولاً.';return}
@@ -356,21 +361,24 @@ function prayerCenter(){
   finally{load.disabled=false}
  }
  async function useLocation(){
-  if(!navigator.geolocation){status.textContent='تحديد الموقع غير مدعوم في هذا المتصفح.';return}
   status.textContent='بانتظار السماح بتحديد موقعك…';locate.disabled=true;
-  navigator.geolocation.getCurrentPosition(async pos=>{
-   try{
-    const lat=pos.coords.latitude,lon=pos.coords.longitude;
-    const res=await fetch('https://api.aladhan.com/v1/timings/'+localDate()+'?latitude='+lat+'&longitude='+lon);
-    if(!res.ok)throw new Error();
-    const data=await res.json();if(data.code!==200)throw new Error();
-    localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:'موقعي الحالي',country:''}));
-    city.value='';country.value='';display(data,'مواقيت موقعي الحالي');status.textContent='تم تحديد موقعك وتحديث المواقيت';
-   }catch(e){status.textContent='تعذّر جلب المواقيت لموقعك. حاولي مرة أخرى أو اختاري المدينة يدوياً.'}
-   finally{locate.disabled=false}
-  },()=>{status.textContent='لم يتم السماح بالوصول للموقع. يمكنك اختيار المدينة والدولة يدوياً.';locate.disabled=false},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+  try{
+   const pos=window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()
+    ?await window.NativePrayerNotifications.getCurrentPosition()
+    :await new Promise((resolve,reject)=>{
+      if(!navigator.geolocation)return reject(new Error('تحديد الموقع غير مدعوم.'));
+      navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:300000});
+    });
+   const lat=pos.coords.latitude,lon=pos.coords.longitude;
+   const res=await fetch('https://api.aladhan.com/v1/timings/'+localDate()+'?latitude='+lat+'&longitude='+lon);
+   if(!res.ok)throw new Error('تعذّر الاتصال بمصدر المواقيت.');
+   const data=await res.json();if(data.code!==200)throw new Error('تعذّر حساب مواقيت الصلاة.');
+   localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:'موقعي الحالي',country:''}));
+   city.value='';country.value='';display(data,'مواقيت موقعي الحالي');status.textContent='تم تحديد موقعك وتحديث المواقيت';
+  }catch(e){status.textContent=(e&&e.message)||'تعذّر جلب المواقيت لموقعك. اختاري المدينة يدوياً.'}
+  finally{locate.disabled=false}
  }
- panel.classList.add('on');body.scrollTop=0;try{location.hash='prayer-times'}catch(e){}
+  panel.classList.add('on');body.scrollTop=0;try{location.hash='prayer-times'}catch(e){}
  const last=saved.lat!=null&&saved.lon!=null;
  if(last){
   city.value='';country.value='';
