@@ -15,7 +15,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .hero{position:relative}
 .hero img{width:100%;display:block;border-radius:0 0 28px 28px}
 .tag{margin:14px 16px 0;position:relative;background:var(--card);border:2px solid var(--gold);border-radius:22px;padding:14px 18px;text-align:center;font-weight:800;font-size:19px;color:var(--berry)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:22px 16px}
+.home-prayer{margin:14px 16px 4px;padding:14px;background:var(--card);border:2px solid var(--gold);border-radius:22px;color:var(--berry);box-shadow:0 4px 12px rgba(90,6,48,.10)}.home-dates{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;text-align:center;font-weight:800;line-height:1.8}.home-date{flex:1;min-width:125px}.home-date small{display:block;font-size:12px;color:var(--ink);opacity:.8}.home-times{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}.home-time{text-align:center;background:#fbe6e6;border:1px solid rgba(217,164,65,.65);border-radius:12px;padding:7px 2px;font-size:12px}.home-time b{display:block;font-size:14px;color:var(--deep);direction:ltr}.home-place{font-size:12px;text-align:center;margin-top:8px;color:var(--ink)}.home-prayer button{display:block;margin:9px auto 0;border:0;background:transparent;color:var(--berry);font:700 13px Tajawal;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:22px 16px}
 .btn{border:2px solid var(--gold);background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;border-radius:24px 24px 24px 24px/30px 30px 30px 30px;padding:14px 8px 12px;font:800 16px 'Tajawal',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(90,6,48,.28)}
 .ic{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#c4246b,#6d0a3a 75%);border:3px solid var(--gold);box-shadow:0 0 0 5px rgba(217,164,65,.22),0 0 18px rgba(255,200,120,.35),inset 0 2px 6px rgba(255,255,255,.25)}.ic svg{width:56px;height:56px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.btn:active .ic{transform:scale(.94)}
 .btn:focus-visible,.close:focus-visible,.next:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -43,7 +43,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <button class="cta ch" id="chBtn">🔥 تحدي اليوم</button>
 <button class="cta" id="heartMsgBtn">♡ رسالة من القلب</button>
 <button class="cta" id="faithBtn">☪ القرآن الكريم والأذكار</button>
-<div class="grid" id="grid"></div>
+<section class="home-prayer" aria-label="التاريخ ومواقيت الصلاة"><div class="home-dates"><div class="home-date"><small>التاريخ الميلادي</small><span id="homeGregorian">جارٍ تحميل التاريخ…</span></div><div class="home-date"><small>التاريخ الهجري</small><span id="homeHijri">جارٍ تحميل التاريخ…</span></div></div><div class="home-times" id="homePrayerTimes"><div class="home-time">الفجر<b>—</b></div><div class="home-time">الظهر<b>—</b></div><div class="home-time">العصر<b>—</b></div><div class="home-time">المغرب<b>—</b></div><div class="home-time">العشاء<b>—</b></div></div><div class="home-place" id="homePrayerPlace">جارٍ تحميل مواقيت الصلاة…</div><button type="button" id="homePrayerOpen">إعداد المدينة وتفاصيل المواقيت</button></section><div class="grid" id="grid"></div>
 <div class="foot">لأن الوالدين يستحقان كل الحب والاهتمام</div>
 <button class="gift" data-k="gifts">★ دلّي غيرك على الخير</button>
 <div class="panel" id="panel" role="dialog" aria-modal="true">
@@ -60,6 +60,25 @@ const SECS=[
 {k:'idea',t:'أفكار لبرّ الوالدين',i:'idea',l:['اتصل بهما كل يوم ولو لدقائق.','اجلس معهما واستمع لحكاياتهما دون استعجال.','قبّل رأسيهما ويديهما عند اللقاء والوداع.','اصحبهما في نزهة إلى مكان يحبانه.','ساعدهما في البيت قبل أن يطلبا.','اسألهما عن أمنية وحاول تحقيقها.']},
 {k:'frame',t:'براويز مميزة',i:'frame',l:['برواز «أمي وأبي… أجمل نعمة».','برواز بصورة العائلة وعبارة «دام عزكما».','برواز «رضاكما غايتي».','برواز بتاريخ مميز واسم الوالدين.']},
 {k:'gifts',t:'دلّي غيرك على الخير',i:'msg',l:['سُئل النبي ﷺ: من أحق الناس بحسن صحبتي؟ فقال: «أمك، ثم أمك، ثم أمك، ثم أبوك». فكن من الواصلين.','شاركي هذا التطبيق مع من تحبين لتنالي الأجر معهم.','جرّبت تطبيق بِرّ الوالدين وعجبني، شاركوه مع أهلكم وأحبابكم.','هدايا نفاش مشكّلة بالاسم وبحسب الطلب، تواصلوا مع صفحة شام الكرامة.']}];
+
+function initHomePrayer(){
+ const g=document.getElementById('homeGregorian'),h=document.getElementById('homeHijri'),times=document.getElementById('homePrayerTimes'),place=document.getElementById('homePrayerPlace'),openBtn=document.getElementById('homePrayerOpen');
+ try{const now=new Date();g.textContent=new Intl.DateTimeFormat('ar-JO',{day:'numeric',month:'long',year:'numeric'}).format(now);h.textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){g.textContent=new Date().toLocaleDateString('ar');h.textContent='غير متاح على هذا المتصفح'}
+ openBtn.addEventListener('click',()=>prayerCenter());
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
+ const city=saved.city||'Amman',country=saved.country||'Jordan';
+ const d=new Date(),date=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+ let url;
+ if(saved.lat!=null&&saved.lon!=null)url='https://api.aladhan.com/v1/timings/'+date+'?latitude='+saved.lat+'&longitude='+saved.lon;
+ else url='https://api.aladhan.com/v1/timingsByCity/'+date+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+(country.toLowerCase()==='jordan'||country==='الأردن'?'&method=23':'');
+ fetch(url).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(data=>{
+  if(data.code!==200||!data.data||!data.data.timings)throw new Error();
+  const labels=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+  times.innerHTML='';
+  labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=String(data.data.timings[key]||'—').split(' ')[0];cell.append(name,value);times.appendChild(cell)});
+  place.textContent='المواقيت حسب '+(saved.city||city)+(saved.country?'، '+saved.country:'، الأردن');
+ }).catch(()=>{place.textContent='تعذّر تحميل المواقيت حالياً. افتحي قسم مواقيت الصلاة للتحديث.'});
+}
 const grid=document.getElementById('grid'),panel=document.getElementById('panel'),body=document.getElementById('pbody'),pt=document.getElementById('ptitle');
 let idx={};
 SECS.slice(0,6).forEach(s=>{const b=document.createElement('button');b.className='btn';b.innerHTML='<span class="ic">'+ICONS[s.i]+'</span><span>'+s.t+'</span>';b.onclick=()=>open(s.k);grid.appendChild(b)});
@@ -467,6 +486,7 @@ function getName(){if(NM!==null)return NM;return ''}
 function setName(v){NM=v;try{localStorage.setItem('birName',v)}catch(e){}st.name=v;tagText()}
 function tagText(){const n=getName();document.getElementById('tagBtn').innerHTML=(n?'أهلنا '+n:'الوالدان')+'… حكاية عمر وحب لا ينتهي'+(n?'':'<small style="display:block;font-weight:700;font-size:13px;opacity:.75;margin-top:4px">✎ اضغط لإضافة اسم الوالدين</small>')}
 function nameFld(){const l=document.createElement('p');l.className='note';l.style.margin='0 0 6px';l.textContent='اسم الوالدين (يظهر في الواجهة والبطاقات)';const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='مثال: أحمد وأمينة';i.value=getName();i.oninput=()=>setName(i.value.trim());body.append(l,i)}
+initHomePrayer();
 document.getElementById('tagBtn').onclick=settings;st.name=getName();tagText();
 document.getElementById('setBtn').onclick=settings;
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
