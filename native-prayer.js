@@ -60,7 +60,7 @@ async function scheduleToday(timings, prefs) {
   const notifications = [];
   prayers.forEach(([key, title], index) => {
     if (prefs[key] === false || !timings || !timings[key]) return;
-    const match = String(timings[key]).match(/^(\\d{1,2}):(\\d{2})/);
+    const match = String(timings[key]).match(/^(\d{1,2}):(\d{2})/);
     if (!match) return;
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(match[1]), Number(match[2]), 0, 0);
     if (at.getTime() <= now.getTime()) return;
@@ -70,7 +70,6 @@ async function scheduleToday(timings, prefs) {
       body: 'تقبّل الله طاعتكم 🌙',
       schedule: { at, allowWhileIdle: true },
       channelId: 'prayer-times',
-      smallIcon: 'ic_stat_icon_config_sample',
       extra: { prayer: key }
     });
   });
