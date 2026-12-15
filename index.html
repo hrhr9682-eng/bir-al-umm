@@ -759,9 +759,9 @@ function faithCenter(){
    osc.onended=()=>ctx.close().catch(()=>{});
   }catch(e){}
  }
- const azkarTabs=document.createElement('div');azkarTabs.setAttribute('dir','ltr');azkarTabs.style.cssText='display:flex;flex-direction:row;direction:ltr;justify-content:flex-end;align-items:center;width:100%;gap:10px;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--card);padding:8px;border-radius:16px;box-sizing:border-box';
+ const azkarTabs=document.createElement('div');azkarTabs.setAttribute('dir','rtl');azkarTabs.style.cssText='display:block;width:100%;text-align:right;direction:rtl;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--card);padding:8px;border-radius:16px;box-sizing:border-box';
  const azkarArea=document.createElement('div');
- const makeAzkarTab=(label,index)=>{const button=chip(label,()=>{azkarArea.innerHTML='';renderAzkarGroup(index);azkarTabs.querySelectorAll('button').forEach((x,i)=>{x.style.background=i===index?'var(--berry)':'var(--card)';x.style.color=i===index?'white':'var(--berry)'})});button.style.flex='0 0 auto';button.style.direction='rtl';button.style.padding='12px 8px';button.style.margin='0';button.style.background=index===0?'var(--berry)':'var(--card)';button.style.color=index===0?'white':'var(--berry)';return button};
+ const makeAzkarTab=(label,index)=>{const button=chip(label,()=>{azkarArea.innerHTML='';renderAzkarGroup(index);azkarTabs.querySelectorAll('button').forEach((x,i)=>{x.style.background=i===index?'var(--berry)':'var(--card)';x.style.color=i===index?'white':'var(--berry)'})});button.style.display='inline-block';button.style.verticalAlign='middle';button.style.direction='rtl';button.style.padding='12px 8px';button.style.margin='0';button.style.background=index===0?'var(--berry)':'var(--card)';button.style.color=index===0?'white':'var(--berry)';return button};
  azkarTabs.append(makeAzkarTab('🌅 أذكار الصباح',0),makeAzkarTab('🌙 أذكار المساء',1));body.append(azkarTabs,azkarArea);
  function renderAzkarGroup(groupIndex){
   const group=AZKAR[groupIndex];
