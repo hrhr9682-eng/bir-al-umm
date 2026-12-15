@@ -14,7 +14,7 @@ const prayers = [
 ];
 
 const soundOptions = {
-  default: { channel: 'prayer-default-v7', name: 'افتراضي', sound: undefined },
+  default: { channel: 'prayer-default-v7', name: 'افتراضي', sound: 'prayer_tone.wav' },
   bird: { channel: 'prayer-bird-v1', name: 'صوت عصفور', sound: 'prayer_bird.wav' },
   adhan: { channel: 'prayer-adhan-v1', name: 'أذان', sound: 'prayer_adhan.wav' },
   calm: { channel: 'prayer-calm-v1', name: 'نغمة هادئة', sound: 'prayer_calm.wav' },
@@ -51,7 +51,6 @@ async function requestPermission() {
   if (permission.display !== 'granted') {
     throw new Error('لم يتم السماح بإشعارات التطبيق من أندرويد.');
   }
-  return 'granted';
   return 'granted';
 }
 
