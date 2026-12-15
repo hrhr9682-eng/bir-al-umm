@@ -14,32 +14,31 @@ const prayers = [
 ];
 
 const soundOptions = {
-  default: { channel: 'prayer-default-v7', name: 'افتراضي', sound: 'prayer_tone.wav' },
-  bird: { channel: 'prayer-bird-v1', name: 'صوت عصفور', sound: 'prayer_bird.wav' },
-  adhan: { channel: 'prayer-adhan-v1', name: 'أذان', sound: 'prayer_adhan.wav' },
-  calm: { channel: 'prayer-calm-v1', name: 'نغمة هادئة', sound: 'prayer_calm.wav' },
-  silent: { channel: 'prayer-silent-v1', name: 'بدون صوت', sound: 'prayer_silent.wav' }
+  default: { channel: 'prayer-default-v8', name: 'افتراضي', sound: 'prayer_tone' },
+  bird: { channel: 'prayer-bird-v2', name: 'عصفور', sound: 'prayer_bird' },
+  adhan: { channel: 'prayer-adhan-v2', name: 'أذان', sound: 'prayer_adhan' },
+  calm: { channel: 'prayer-calm-v2', name: 'نغمة هادئة', sound: 'prayer_calm' },
+  silent: { channel: 'prayer-silent-v2', name: 'بدون صوت', sound: 'prayer_silent' }
 };
 function selectedSound(prefs) {
   return soundOptions[(prefs && prefs.soundChoice)] || soundOptions.default;
 }
 async function ensureChannel(choice = 'default') {
-  if (Capacitor.getPlatform() === 'android') {
-    const selected = soundOptions[choice] || soundOptions.default;
-    try {
-      const channel = {
-        id: selected.channel,
-        name: 'تنبيهات الصلاة - ' + selected.name,
-        description: 'تنبيهات دخول وقت الصلاة',
-        importance: 5,
-        visibility: 1,
-        vibration: true,
-        lights: true
-      };
-      if (selected.sound) channel.sound = selected.sound;
-      await LocalNotifications.createChannel(channel);
-    } catch (_) {}
-  }
+  if (Capacitor.getPlatform() !== 'android') return;
+  const selected = soundOptions[choice] || soundOptions.default;
+  // Android expects the raw resource name without the .wav extension.
+  // Versioned channel IDs force Android to apply the corrected sound URI.
+  const channel = {
+    id: selected.channel,
+    name: 'تنبيهات الصلاة - ' + selected.name,
+    description: 'تنبيهات دخول وقت الصلاة',
+    importance: 5,
+    visibility: 1,
+    vibration: true,
+    lights: true,
+    sound: selected.sound
+  };
+  await LocalNotifications.createChannel(channel);
 }
 
 async function requestPermission() {
