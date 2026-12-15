@@ -759,7 +759,7 @@ function faithCenter(){
    osc.onended=()=>ctx.close().catch(()=>{});
   }catch(e){}
  }
- const azkarTabs=document.createElement('div');azkarTabs.setAttribute('dir','ltr');azkarTabs.style.cssText='display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px;width:100%;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--card);padding:8px;border-radius:16px;box-sizing:border-box;direction:ltr';
+ const azkarTabs=document.createElement('div');azkarTabs.setAttribute('dir','rtl');azkarTabs.style.cssText='display:flex;flex-direction:row;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;width:100%;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--card);padding:8px;border-radius:16px;box-sizing:border-box;direction:rtl';
  const azkarArea=document.createElement('div');
  const makeAzkarTab=(label,index)=>{const button=chip(label,()=>{azkarArea.innerHTML='';renderAzkarGroup(index);azkarTabs.querySelectorAll('button').forEach((x,i)=>{x.style.background=i===index?'var(--berry)':'var(--card)';x.style.color=i===index?'white':'var(--berry)'})});button.style.display='block';button.style.flex='0 0 auto';button.style.direction='rtl';button.style.textAlign='center';button.style.padding='12px 8px';button.style.margin='0';button.style.background=index===0?'var(--berry)':'var(--card)';button.style.color=index===0?'white':'var(--berry)';return button};
  azkarTabs.append(makeAzkarTab('🌅 أذكار الصباح',0),makeAzkarTab('🌙 أذكار المساء',1));body.append(azkarTabs,azkarArea);
