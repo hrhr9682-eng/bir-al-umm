@@ -166,32 +166,40 @@ jobs:
               content = content.replace("<application", insertion + "    <application", 1)
               path.write_text(content, encoding="utf-8")
           PY
-      - name: Create original notification tone
+      - name: Create original notification tones
         run: |
           mkdir -p android/app/src/main/res/raw
           python3 - <<'PY'
           import math, wave, struct
-          path = "android/app/src/main/res/raw/prayer_tone.wav"
+          from pathlib import Path
           rate = 44100
-          duration = 0.72
-          notes = [(660, 0.0, 0.24), (880, 0.28, 0.24)]
-          frames = []
-          for i in range(int(rate * duration)):
-              t = i / rate
-              sample = 0.0
-              for freq, start, length in notes:
-                  local = t - start
-                  if 0 <= local < length:
-                      envelope = min(1.0, local / 0.025, (length - local) / 0.055)
-                      sample += 0.28 * max(0.0, envelope) * math.sin(2 * math.pi * freq * local)
-              frames.append(struct.pack("<h", int(max(-1.0, min(1.0, sample)) * 32767)))
-          with wave.open(path, "wb") as out:
-              out.setnchannels(1)
-              out.setsampwidth(2)
-              out.setframerate(rate)
-              out.writeframes(b"".join(frames))
+          root = Path("android/app/src/main/res/raw")
+          def write(name, duration, notes):
+              frames=[]
+              for i in range(int(rate*duration)):
+                  t=i/rate
+                  sample=0.0
+                  for freq,start,length,chirp in notes:
+                      local=t-start
+                      if 0 <= local < length:
+                          env=min(1.0,local/0.025,(length-local)/0.07)
+                          hz=freq+(420*(local/length) if chirp else 0)
+                          sample += 0.25*max(0.0,env)*math.sin(2*math.pi*hz*local)
+                  frames.append(struct.pack("<h",int(max(-1.0,min(1.0,sample))*32767)))
+              with wave.open(str(root/name),"wb") as out:
+                  out.setnchannels(1);out.setsampwidth(2);out.setframerate(rate);out.writeframes(b"".join(frames))
+          write("prayer_tone.wav",0.72,[(660,0.0,0.24,False),(880,0.28,0.24,False)])
+          write("prayer_bird.wav",1.35,[(2300,0.0,0.17,True),(2600,0.24,0.15,True),(2200,0.52,0.18,True),(2700,0.84,0.17,True)])
+          write("prayer_calm.wav",1.8,[(523,0.0,0.38,False),(659,0.48,0.38,False),(784,0.96,0.5,False)])
+          # Original synthesized melodic call-inspired tone; not a copied recording or recitation.
+          write("prayer_adhan.wav",3.2,[(440,0.0,0.48,False),(554,0.55,0.48,False),(659,1.1,0.48,False),(554,1.7,0.48,False),(440,2.25,0.65,False)])
+          write("prayer_silent.wav",0.5,[])
           PY
           test -s android/app/src/main/res/raw/prayer_tone.wav
+          test -s android/app/src/main/res/raw/prayer_bird.wav
+          test -s android/app/src/main/res/raw/prayer_adhan.wav
+          test -s android/app/src/main/res/raw/prayer_calm.wav
+          test -s android/app/src/main/res/raw/prayer_silent.wav
       - name: Force stable debug APK signing key
         run: |
           cat >> android/app/build.gradle <<'GRADLE'
