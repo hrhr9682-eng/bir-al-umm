@@ -280,107 +280,42 @@ function tasbeehCenter(){
 }
 document.getElementById('tasbeehBtn').addEventListener('click',tasbeehCenter);
 
+let qiblaUI=null,qiblaAutoLocated=false,qiblaBearing=null,qiblaHeading=null,qiblaSamples=[],qiblaMapCoords=null;
 function qiblaCenter(){
  pt.textContent='اتجاه القبلة 🕋';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='حددي موقعك الحالي أو اكتبي اسم المدينة والدولة لحساب اتجاه القبلة بدقة.';body.appendChild(intro);
- const compass=document.createElement('div');compass.style.cssText='width:220px;height:220px;max-width:68vw;max-height:68vw;border:5px solid var(--gold);border-radius:50%;margin:16px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
- const north=document.createElement('b');north.textContent='شمال';north.style.cssText='position:absolute;top:9px;color:var(--berry);font-size:15px';
- const arrow=document.createElement('div');arrow.textContent='▲';arrow.style.cssText='font-size:68px;color:var(--berry);transform:rotate(0deg);transition:transform .2s';
- const kaaba=document.createElement('div');kaaba.textContent='🕋';kaaba.style.cssText='position:absolute;bottom:30px;font-size:24px';
- compass.append(north,arrow,kaaba);body.appendChild(compass);
- const degree=document.createElement('div');degree.style.cssText='text-align:center;font-size:23px;font-weight:800;color:var(--berry);margin:8px';
- const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.9';
- const city=document.createElement('input');city.className='fld';city.placeholder='المدينة — مثال: Amman';city.value='Amman';city.setAttribute('aria-label','المدينة');
- const country=document.createElement('input');country.className='fld';country.placeholder='الدولة — مثال: Jordan';country.value='Jordan';country.setAttribute('aria-label','الدولة');
- const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0';
- const locate=chip('📍 تحديد موقعي الحالي',getLocation);const search=chip('حساب القبلة حسب المدينة',getCity);actions.append(locate,search);
- let mapCoordinates=null;
- const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!mapCoordinates)return;const u='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapCoordinates.lat+','+mapCoordinates.lon);window.open(u,'_blank','noopener')},1);map.id='qiblaMapBtn';map.disabled=true;
- body.append(degree,city,country,actions,status,map);
- let bearing=null,heading=null,orientationReady=false;
- const headingSamples=[];
- function setStableHeading(value){
-  const normalized=(value+360)%360;
-  headingSamples.push(normalized);
-  if(headingSamples.length>7)headingSamples.shift();
-  const radians=headingSamples.map(v=>v*Math.PI/180);
-  const sin=radians.reduce((sum,v)=>sum+Math.sin(v),0);
-  const cos=radians.reduce((sum,v)=>sum+Math.cos(v),0);
-  heading=(Math.atan2(sin,cos)*180/Math.PI+360)%360;
-  orientationReady=true;
-  updateCompass();
+ if(!qiblaUI){
+  const root=document.createElement('div'),intro=document.createElement('div');intro.className='item';intro.textContent='حددي موقعك الحالي أو اكتبي اسم المدينة والدولة لحساب اتجاه القبلة بدقة.';root.appendChild(intro);
+  const compass=document.createElement('div');compass.style.cssText='width:220px;height:220px;max-width:68vw;max-height:68vw;border:5px solid var(--gold);border-radius:50%;margin:16px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
+  const north=document.createElement('b');north.textContent='شمال';north.style.cssText='position:absolute;top:9px;color:var(--berry);font-size:15px';
+  const arrow=document.createElement('div');arrow.textContent='▲';arrow.style.cssText='font-size:68px;color:var(--berry);transform:rotate(0deg);transition:transform .2s';arrow.id='qiblaArrow';
+  const kaaba=document.createElement('div');kaaba.textContent='🕋';kaaba.style.cssText='position:absolute;bottom:30px;font-size:24px';compass.append(north,arrow,kaaba);root.appendChild(compass);
+  const degree=document.createElement('div');degree.id='qiblaDegree';degree.style.cssText='text-align:center;font-size:23px;font-weight:800;color:var(--berry);margin:8px';
+  const city=document.createElement('input');city.className='fld';city.placeholder='المدينة — مثال: Amman';city.value='Amman';city.setAttribute('aria-label','المدينة');
+  const country=document.createElement('input');country.className='fld';country.placeholder='الدولة — مثال: Jordan';country.value='Jordan';country.setAttribute('aria-label','الدولة');
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0';
+  const status=document.createElement('div');status.className='item';status.id='qiblaStatus';status.style.cssText='text-align:center;line-height:1.9';
+  const locate=chip('📍 تحديد موقعي الحالي',getQiblaLocation),search=chip('حساب القبلة حسب المدينة',getQiblaCity);
+  actions.append(locate,search);
+  const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords)return;window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon),'_blank','noopener')},1);map.id='qiblaMapBtn';map.disabled=true;
+  root.append(degree,city,country,actions,status,map);
+  qiblaUI={root,arrow,degree,city,country,status,locate,search,map};
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
+  if(saved.lat!=null&&saved.lon!=null)showQiblaResult(saved.lat,saved.lon,saved.city||'موقعك المحفوظ');
+  else {degree.textContent='حددي موقعك لحساب اتجاه القبلة';status.textContent='يمكنك تحديد موقعك أو البحث باسم أي مدينة في العالم.'}
  }
- function bearingToKaaba(lat,lon){const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon);const y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
- function updateCompass(){
-  if(bearing===null)return;
-  const relative=heading===null?bearing:(bearing-heading+360)%360;
-  arrow.style.transform='rotate('+relative+'deg)';
- }
- function handleOrientation(event){
-  let value=null;
-  if(typeof event.webkitCompassHeading==='number'&&Number.isFinite(event.webkitCompassHeading))value=event.webkitCompassHeading;
-  else if(typeof event.alpha==='number'&&Number.isFinite(event.alpha))value=(360-event.alpha+360)%360;
-  if(value===null)return;
-  setStableHeading(value);
- }
- function showResult(lat,lon,label){
-  bearing=bearingToKaaba(lat,lon);updateCompass();
-  degree.textContent='القبلة: '+Math.round(bearing)+'° من الشمال';
-  status.textContent=orientationReady?'تم حساب القبلة حسب '+label+'. حرّكي الهاتف لمتابعة اتجاه السهم.':'تم حساب اتجاه القبلة حسب '+label+'. إذا لم يتحرك السهم، فالبوصلة غير متاحة في هذا الجهاز.';
-  mapCoordinates={lat,lon};map.disabled=false;
-  try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,country:'',updatedAt:Date.now()}))}catch(e){}
- }
- async function getLocation(){
-  locate.disabled=true;status.textContent='جارٍ تحديد موقعك…';
-  try{
-   const pos=window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()
-    ?await window.NativePrayerNotifications.getCurrentPosition()
-    :await new Promise((resolve,reject)=>{
-      if(!navigator.geolocation)return reject(new Error('المتصفح لا يدعم تحديد الموقع.'));
-      navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:300000});
-    });
-   showResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي');
-  }catch(err){
-   if(err&&err.code===1)status.textContent='لم يتم السماح بإذن الموقع. يمكنك السماح به من إعدادات التطبيق أو البحث باسم المدينة.';
-   else status.textContent=(err&&err.message)||'تعذّر تحديد الموقع. شغّلي GPS أو استخدمي البحث بالمدينة.';
-  }finally{locate.disabled=false}
- }
- async function getCity(){
-  const c=city.value.trim(),co=country.value.trim();if(!c||!co){status.textContent='اكتبي المدينة والدولة أولاً.';return}
-  search.disabled=true;status.textContent='جارٍ البحث عن موقع المدينة…';
-  try{
-   const url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(c)+'&count=10&language=ar&format=json';
-   const res=await fetch(url);if(!res.ok)throw new Error();
-   const data=await res.json();const rows=data.results||[];
-   const countryKey=co.toLowerCase();const match=rows.find(x=>(x.country||'').toLowerCase()===countryKey||(countryKey==='jordan'&&x.country_code==='JO')||(countryKey==='الأردن'&&x.country_code==='JO')||(x.country||'').toLowerCase().includes(countryKey))||(rows.length===1?rows[0]:null);
-   if(!match)throw new Error('لم يتم العثور على المدينة. اكتبي اسمها بالإنجليزية.');
-   showResult(match.latitude,match.longitude,(match.name||c)+(match.country?', '+match.country:''));
-  }catch(e){status.textContent='لم نعثر على المدينة. جرّبي كتابة اسم المدينة والدولة بالإنجليزية أو حددي موقعك الحالي.'}
-  finally{search.disabled=false}
- }
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
- if(saved.lat!=null&&saved.lon!=null)showResult(saved.lat,saved.lon,saved.city||'موقعك المحفوظ');
- else {degree.textContent='حددي موقعك لحساب اتجاه القبلة';status.textContent='يمكنك تحديد موقعك أو البحث باسم أي مدينة في العالم.'}
- if(window.NativeCompass&&window.NativeCompass.isNative()){
-  try{
-   if(window.__qiblaCompassListener){window.__qiblaCompassListener.remove();window.__qiblaCompassListener=null}
-   window.NativeCompass.stop().catch(()=>{});
-   window.NativeCompass.addListener(event=>{
-    const value=Number(event&&event.heading);
-    if(!Number.isFinite(value))return;
-    setStableHeading(value);
-   }).then(handle=>{window.__qiblaCompassListener=handle});
-   window.NativeCompass.start().catch(()=>{status.textContent='تعذّر تشغيل حساس البوصلة. تأكدي من إبعاد الهاتف عن المعادن والأجهزة المغناطيسية.'});
-  }catch(e){status.textContent='حساس البوصلة غير متاح في هذا الهاتف.'}
- }else if(window.DeviceOrientationEvent){
-  window.removeEventListener('deviceorientation',handleOrientation,true);
-  window.removeEventListener('deviceorientationabsolute',handleOrientation,true);
-  window.addEventListener('deviceorientation',handleOrientation,true);
-  window.addEventListener('deviceorientationabsolute',handleOrientation,true);
- }
- panel.classList.add('on');body.scrollTop=0;try{location.hash='qibla'}catch(e){}
- getLocation();
+ body.appendChild(qiblaUI.root);panel.classList.add('on');body.scrollTop=0;try{location.hash='qibla'}catch(e){}
+ startQiblaCompass();
+ if(!qiblaAutoLocated){qiblaAutoLocated=true;const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();if(saved.lat==null||saved.lon==null)getQiblaLocation()}
 }
+function bearingToKaaba(lat,lon){const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon),y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function updateQiblaArrow(){if(qiblaBearing===null||!qiblaUI)return;const relative=qiblaHeading===null?qiblaBearing:(qiblaBearing-qiblaHeading+360)%360;qiblaUI.arrow.style.transform='rotate('+relative+'deg)'}
+function setQiblaHeading(value){const v=(value+360)%360;qiblaSamples.push(v);if(qiblaSamples.length>7)qiblaSamples.shift();const r=qiblaSamples.map(x=>x*Math.PI/180),sin=r.reduce((a,x)=>a+Math.sin(x),0),cos=r.reduce((a,x)=>a+Math.cos(x),0);qiblaHeading=(Math.atan2(sin,cos)*180/Math.PI+360)%360;updateQiblaArrow()}
+function handleQiblaOrientation(e){let v=null;if(typeof e.webkitCompassHeading==='number'&&Number.isFinite(e.webkitCompassHeading))v=e.webkitCompassHeading;else if(typeof e.alpha==='number'&&Number.isFinite(e.alpha))v=(360-e.alpha+360)%360;if(v!==null)setQiblaHeading(v)}
+function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);updateQiblaArrow();qiblaUI.degree.textContent='القبلة: '+Math.round(qiblaBearing)+'° من الشمال';qiblaUI.status.textContent='تم حساب اتجاه القبلة حسب '+label+'. حرّكي الهاتف لمتابعة اتجاه السهم.';qiblaMapCoords={lat,lon};qiblaUI.map.disabled=false;try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,country:'',updatedAt:Date.now()}))}catch(e){}}
+async function getQiblaLocation(){if(!qiblaUI)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك…';try{const pos=window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()?await window.NativePrayerNotifications.getCurrentPosition():await new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('المتصفح لا يدعم تحديد الموقع.'));navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:300000})});showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. يمكنك السماح به من إعدادات التطبيق أو البحث باسم المدينة.':(e&&e.message)||'تعذّر تحديد الموقع. شغّلي GPS أو استخدمي البحث بالمدينة.'}finally{qiblaUI.locate.disabled=false}}
+async function getQiblaCity(){const c=qiblaUI.city.value.trim(),co=qiblaUI.country.value.trim();if(!c||!co){qiblaUI.status.textContent='اكتبي المدينة والدولة أولاً.';return}qiblaUI.search.disabled=true;qiblaUI.status.textContent='جارٍ البحث عن موقع المدينة…';try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(c)+'&count=10&language=ar&format=json');if(!r.ok)throw new Error();const rows=(await r.json()).results||[],key=co.toLowerCase(),m=rows.find(x=>(x.country||'').toLowerCase()===key||(key==='jordan'&&x.country_code==='JO')||(key==='الأردن'&&x.country_code==='JO')||(x.country||'').toLowerCase().includes(key))||(rows.length===1?rows[0]:null);if(!m)throw new Error();showQiblaResult(m.latitude,m.longitude,(m.name||c)+(m.country?', '+m.country:''))}catch(e){qiblaUI.status.textContent='لم نعثر على المدينة. جرّبي كتابة اسم المدينة والدولة بالإنجليزية أو حددي موقعك الحالي.'}finally{qiblaUI.search.disabled=false}}
+function startQiblaCompass(){if(window.NativeCompass&&window.NativeCompass.isNative()){if(window.__qiblaCompassListener)return;window.NativeCompass.addListener(e=>{const v=Number(e&&e.heading);if(Number.isFinite(v))setQiblaHeading(v)}).then(h=>{window.__qiblaCompassListener=h}).catch(()=>{});window.NativeCompass.start().catch(()=>{if(qiblaUI)qiblaUI.status.textContent='تعذّر تشغيل حساس البوصلة.'})}else if(window.DeviceOrientationEvent){window.removeEventListener('deviceorientation',handleQiblaOrientation,true);window.removeEventListener('deviceorientationabsolute',handleQiblaOrientation,true);window.addEventListener('deviceorientation',handleQiblaOrientation,true);window.addEventListener('deviceorientationabsolute',handleQiblaOrientation,true)}}
+function stopQiblaCompass(){window.removeEventListener('deviceorientation',handleQiblaOrientation,true);window.removeEventListener('deviceorientationabsolute',handleQiblaOrientation,true);if(window.__qiblaCompassListener){window.__qiblaCompassListener.remove();window.__qiblaCompassListener=null}if(window.NativeCompass&&window.NativeCompass.isNative())window.NativeCompass.stop().catch(()=>{})}
 function prayerCenter(){
  pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='تابعي مواقيت الصلاة في مدينتك حول العالم، وحدّثي موقعك متى شئتِ.';body.appendChild(intro);
@@ -807,7 +742,7 @@ function faithCenter(){
 document.getElementById('faithBtn').onclick=faithCenter;
 document.getElementById('dhikrShortcutBtn').addEventListener('click',faithCenter);
 
-function shut(){panel.classList.remove('on');if(typeof handleOrientation==='function'){window.removeEventListener('deviceorientation',handleOrientation,true);window.removeEventListener('deviceorientationabsolute',handleOrientation,true)}try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function shut(){panel.classList.remove('on');stopQiblaCompass();try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
