@@ -17,7 +17,7 @@ async function ensureChannel() {
   if (Capacitor.getPlatform() === 'android') {
     try {
       await LocalNotifications.createChannel({
-        id: 'prayer-times-default-v5',
+        id: 'prayer-times-default-v6',
         name: 'تنبيهات الصلاة',
         description: 'تنبيهات دخول وقت الصلاة',
         sound: 'prayer_tone.wav',
@@ -96,13 +96,26 @@ async function scheduleDays(days, prefs) {
         title: 'حان الآن وقت ' + title,
         body: 'تقبّل الله طاعتكم 🌙',
         schedule: { at, allowWhileIdle: true },
-        channelId: 'prayer-times-default-v5',
+        channelId: 'prayer-times-default-v6',
         extra: { prayer: key, date: day.date }
       });
     });
   });
   if (notifications.length) await LocalNotifications.schedule({ notifications });
   return { native: true, scheduled: notifications.length, days: Array.isArray(days) ? Math.min(days.length, 7) : 0 };
+}
+
+async function scheduleTest() {
+  await requestPermission();
+  const at = new Date(Date.now() + 60 * 1000);
+  await LocalNotifications.schedule({ notifications: [{
+    id: 5999,
+    title: 'تنبيه تجريبي من برّ الوالدين',
+    body: 'إذا سمعتِ هذه النغمة فتنبيهات التطبيق تعمل.',
+    schedule: { at, allowWhileIdle: true },
+    channelId: 'prayer-times-default-v6'
+  }] });
+  return true;
 }
 
 async function scheduleToday(timings, prefs) {
@@ -124,5 +137,6 @@ window.NativePrayerNotifications = {
   getCurrentPosition,
   scheduleToday,
   scheduleDays,
+  scheduleTest,
   cancelAll
 };
