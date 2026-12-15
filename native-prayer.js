@@ -2,7 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Geolocation } from '@capacitor/geolocation';
 
-const prayerIds = [101, 102, 103, 104, 105];
+const prayerIds = Array.from({ length: 35 }, (_, i) => 5000 + i);
+const legacyPrayerIds = [101, 102, 103, 104, 105];
 const prayers = [
   ['Fajr', 'صلاة الفجر'],
   ['Dhuhr', 'صلاة الظهر'],
@@ -62,12 +63,12 @@ async function cancelAll() {
   if (!Capacitor.isNativePlatform()) return;
   try {
     await LocalNotifications.cancel({
-      notifications: prayerIds.map(id => ({ id }))
+      notifications: [...prayerIds, ...legacyPrayerIds].map(id => ({ id }))
     });
   } catch (_) {}
 }
 
-async function scheduleToday(timings, prefs) {
+async function scheduleDays(days, prefs) {
   if (!Capacitor.isNativePlatform()) return { native: false, scheduled: 0 };
   if (!prefs || !prefs.enabled) {
     await cancelAll();
@@ -75,25 +76,37 @@ async function scheduleToday(timings, prefs) {
   }
   await requestPermission();
   await cancelAll();
-  const now = new Date();
   const notifications = [];
-  prayers.forEach(([key, title], index) => {
-    if (prefs[key] === false || !timings || !timings[key]) return;
-    const match = String(timings[key]).match(/^(\d{1,2}):(\d{2})/);
-    if (!match) return;
-    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(match[1]), Number(match[2]), 0, 0);
-    if (at.getTime() <= now.getTime()) return;
-    notifications.push({
-      id: prayerIds[index],
-      title: 'حان الآن وقت ' + title,
-      body: 'تقبّل الله طاعتكم 🌙',
-      schedule: { at, allowWhileIdle: true },
-      channelId: 'prayer-times',
-      extra: { prayer: key }
+  const now = new Date();
+  (Array.isArray(days) ? days.slice(0, 7) : []).forEach((day, dayIndex) => {
+    if (!day || !day.date || !day.timings) return;
+    const parts = String(day.date).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return;
+    const [year, month, date] = parts;
+    prayers.forEach(([key, title], prayerIndex) => {
+      if (prefs[key] === false || !day.timings[key]) return;
+      const match = String(day.timings[key]).match(/^(\\d{1,2}):(\\d{2})/);
+      if (!match) return;
+      const at = new Date(year, month - 1, date, Number(match[1]), Number(match[2]), 0, 0);
+      if (at.getTime() <= now.getTime()) return;
+      notifications.push({
+        id: 5000 + dayIndex * 5 + prayerIndex,
+        title: 'حان الآن وقت ' + title,
+        body: 'تقبّل الله طاعتكم 🌙',
+        schedule: { at, allowWhileIdle: true },
+        channelId: 'prayer-times',
+        extra: { prayer: key, date: day.date }
+      });
     });
   });
   if (notifications.length) await LocalNotifications.schedule({ notifications });
-  return { native: true, scheduled: notifications.length };
+  return { native: true, scheduled: notifications.length, days: Array.isArray(days) ? Math.min(days.length, 7) : 0 };
+}
+
+async function scheduleToday(timings, prefs) {
+  const now = new Date();
+  const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  return scheduleDays([{ date, timings }], prefs);
 }
 
 window.NativePrayerNotifications = {
@@ -101,5 +114,6 @@ window.NativePrayerNotifications = {
   requestPermission,
   getCurrentPosition,
   scheduleToday,
+  scheduleDays,
   cancelAll
 };
