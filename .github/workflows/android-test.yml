@@ -241,3 +241,4 @@ jobs:
           retention-days: 14
 
 # Trigger a fresh build for the separate preview package.
+# Temporary diagnostic: adhan channel plays the known-working bird resource.
