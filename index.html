@@ -305,8 +305,8 @@ function prayerCenter(){
  });
  alertBox.appendChild(choices);
  const quick=document.createElement('div');quick.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
- const allBtn=chip('اختيار كل الصلوات',()=>{prayerChecks.forEach(([,cb])=>cb.checked=true);saveAlertPrefs()});
- const noneBtn=chip('إلغاء اختيار الكل',()=>{prayerChecks.forEach(([,cb])=>cb.checked=false);saveAlertPrefs()});
+ const allBtn=chip('اختيار كل الصلوات',()=>{master.checked=true;prayerChecks.forEach(([,cb])=>cb.checked=true);saveAlertPrefs()});
+ const noneBtn=chip('إلغاء اختيار الكل',()=>{master.checked=false;prayerChecks.forEach(([,cb])=>cb.checked=false);saveAlertPrefs()});
  quick.append(allBtn,noneBtn);alertBox.appendChild(quick);
  const alertStatus=document.createElement('div');alertStatus.style.cssText='font-size:12px;color:var(--berry);margin-top:8px';alertBox.appendChild(alertStatus);
  function saveAlertPrefs(){
