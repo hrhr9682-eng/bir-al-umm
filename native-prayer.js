@@ -1,4 +1,5 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const NativeCompassPlugin = registerPlugin('NativeCompass');
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Geolocation } from '@capacitor/geolocation';
 
@@ -109,6 +110,13 @@ async function scheduleToday(timings, prefs) {
   const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   return scheduleDays([{ date, timings }], prefs);
 }
+
+window.NativeCompass = {
+  isNative: () => Capacitor.isNativePlatform(),
+  start: () => NativeCompassPlugin.start(),
+  stop: () => NativeCompassPlugin.stop(),
+  addListener: callback => NativeCompassPlugin.addListener('heading', callback)
+};
 
 window.NativePrayerNotifications = {
   isNative: () => Capacitor.isNativePlatform(),
