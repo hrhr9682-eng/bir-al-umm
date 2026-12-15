@@ -141,8 +141,8 @@ jobs:
           }
           """.replace("PLACEHOLDER", package), encoding="utf-8")
           if "NativeCompassPlugin.class" not in content:
-              content = content.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;")
-              content = content.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(NativeCompassPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }")
+              content = content.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;")
+              content = content.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(NativeCompassPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
               if "registerPlugin(NativeCompassPlugin.class)" not in content:
                   raise SystemExit("Could not register compass plugin in MainActivity")
               main.write_text(content, encoding="utf-8")
