@@ -401,8 +401,10 @@ function prayerCenter(){
  const masterLabel=document.createElement('label');masterLabel.style.cssText='display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:800';
  const master=document.createElement('input');master.type='checkbox';master.checked=!!alertPrefs.enabled;masterLabel.append(master,document.createTextNode('تفعيل تنبيهات الصلاة'));alertBox.appendChild(masterLabel);
  const soundLabel=document.createElement('label');soundLabel.textContent='صوت التنبيه';soundLabel.style.cssText='display:block;margin:12px 0 6px;font-weight:800;color:var(--berry)';alertBox.appendChild(soundLabel);
- const soundChoice=document.createElement('select');soundChoice.className='fld';soundChoice.setAttribute('aria-label','صوت التنبيه');
- [['default','افتراضي'],['bird','صوت عصفور'],['adhan','أذان'],['calm','نغمة هادئة'],['silent','بدون صوت']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;soundChoice.appendChild(option)});soundChoice.value=alertPrefs.soundChoice||'default';alertBox.appendChild(soundChoice);
+ const soundChoice=document.createElement('select');soundChoice.className='fld';soundChoice.setAttribute('aria-label','صوت التنبيه');soundChoice.style.cssText='display:block;width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:14px;background:#fff;color:#35152a;font:700 16px Tajawal,sans-serif;appearance:auto;-webkit-appearance:menulist';
+ const soundOptions=[['default','افتراضي'],['bird','عصفور'],['adhan','أذان'],['calm','نغمة هادئة'],['silent','بدون صوت']];
+ soundOptions.forEach(([value,label])=>{const option=new Option(label,value);option.style.color='#35152a';option.style.backgroundColor='#fff';soundChoice.add(option)});
+ soundChoice.value=soundOptions.some(([value])=>value===alertPrefs.soundChoice)?alertPrefs.soundChoice:'default';alertBox.appendChild(soundChoice);
  soundChoice.addEventListener('change',()=>{saveAlertPrefs();alertStatus.textContent='تم حفظ صوت التنبيه المختار.'});
  const prayerChecks=[];
  const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0';
