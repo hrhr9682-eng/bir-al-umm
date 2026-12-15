@@ -297,10 +297,17 @@ function prayerCenter(){
  const masterLabel=document.createElement('label');masterLabel.style.cssText='display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:800';
  const master=document.createElement('input');master.type='checkbox';master.checked=!!alertPrefs.enabled;masterLabel.append(master,document.createTextNode('تفعيل تنبيهات الصلاة'));alertBox.appendChild(masterLabel);
  const prayerChecks=[];
+ const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0';
  names.forEach(([key,label])=>{
-  const row=document.createElement('label');row.style.cssText='display:inline-flex;align-items:center;gap:6px;margin:5px 12px 5px 0';
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=alertPrefs[key]!==false;row.append(cb,document.createTextNode(label));alertBox.appendChild(row);prayerChecks.push([key,cb]);
+  const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff0f2;border:1px solid var(--gold);border-radius:13px;font-weight:700';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=alertPrefs[key]!==false;cb.style.cssText='width:19px;height:19px;accent-color:var(--berry)';
+  row.append(cb,document.createTextNode('إشعار '+label));choices.appendChild(row);prayerChecks.push([key,cb]);
  });
+ alertBox.appendChild(choices);
+ const quick=document.createElement('div');quick.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+ const allBtn=chip('اختيار كل الصلوات',()=>{prayerChecks.forEach(([,cb])=>cb.checked=true);saveAlertPrefs()});
+ const noneBtn=chip('إلغاء اختيار الكل',()=>{prayerChecks.forEach(([,cb])=>cb.checked=false);saveAlertPrefs()});
+ quick.append(allBtn,noneBtn);alertBox.appendChild(quick);
  const alertStatus=document.createElement('div');alertStatus.style.cssText='font-size:12px;color:var(--berry);margin-top:8px';alertBox.appendChild(alertStatus);
  function saveAlertPrefs(){
   const p={enabled:master.checked};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);
@@ -316,8 +323,12 @@ function prayerCenter(){
    try{
     if(master.checked)await window.NativePrayerNotifications.requestPermission();
     saveAlertPrefs();
-    if(window.__birCurrentPrayerTimings)await schedulePrayerWindow(window.__birCurrentPrayerTimings);
-    alertStatus.textContent=master.checked?'تم تفعيل تنبيهات الصلاة على هذا الجهاز.':'تم إيقاف تنبيهات الصلاة.';
+    if(master.checked){
+     const result=await schedulePrayerWindow(window.__birCurrentPrayerTimings||null);
+     alertStatus.textContent='تمت جدولة '+result.scheduled+' تنبيهات للصلاة على هذا الجهاز.';
+    }else{
+     alertStatus.textContent='تم إيقاف تنبيهات الصلاة.';
+    }
    }catch(error){master.checked=false;saveAlertPrefs();alertStatus.textContent=error.message||'تعذر تفعيل الإشعارات.'}
    return;
   }
