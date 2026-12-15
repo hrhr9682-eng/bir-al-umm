@@ -17,7 +17,7 @@ async function ensureChannel() {
   if (Capacitor.getPlatform() === 'android') {
     try {
       await LocalNotifications.createChannel({
-        id: 'prayer-times-default-v4',
+        id: 'prayer-times-default-v5',
         name: 'تنبيهات الصلاة',
         description: 'تنبيهات دخول وقت الصلاة',
         sound: 'prayer_tone.wav',
@@ -96,7 +96,7 @@ async function scheduleDays(days, prefs) {
         title: 'حان الآن وقت ' + title,
         body: 'تقبّل الله طاعتكم 🌙',
         schedule: { at, allowWhileIdle: true },
-        channelId: 'prayer-times-default-v4',
+        channelId: 'prayer-times-default-v5',
         extra: { prayer: key, date: day.date }
       });
     });
