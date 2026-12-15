@@ -299,7 +299,7 @@ function qiblaCenter(){
   const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords){status.textContent='حدّدي موقعك أولاً.';return}window.location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon)});
   root.append(degree,locate,status,map);
   qiblaUI={root,arrow,degree,status,locate,map};
-  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birQiblaResult')||'{}')}catch(e){return {}}})();
   if(Number.isFinite(saved.bearing)){
    qiblaBearing=saved.bearing;qiblaMapCoords=saved.lat!=null&&saved.lon!=null?{lat:saved.lat,lon:saved.lon}:null;
    showSavedQibla(saved.city||'موقعك المحفوظ',saved.bearing);
@@ -313,7 +313,7 @@ function qiblaCenter(){
 }
 function bearingToKaaba(lat,lon){const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon),y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
 function showSavedQibla(label,bearing){qiblaUI.arrow.style.transform='rotate('+bearing+'deg)';qiblaUI.degree.textContent='اتجاه القبلة: '+Math.round(bearing)+'° من الشمال';qiblaUI.status.textContent='تم حفظ اتجاه القبلة حسب '+label+'. لن يُعاد طلب الموقع أو الحساب تلقائياً.';qiblaUI.locate.disabled=true;qiblaUI.locate.textContent='✓ تم تحديد موقعك وحفظ القبلة'}
-function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qiblaMapCoords={lat,lon};try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,bearing:qiblaBearing,updatedAt:Date.now()}))}catch(e){}showSavedQibla(label,qiblaBearing)}
+function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qiblaMapCoords={lat,lon};try{localStorage.setItem('birQiblaResult',JSON.stringify({lat,lon,city:label,bearing:qiblaBearing,updatedAt:Date.now()}))}catch(e){}showSavedQibla(label,qiblaBearing)}
 async function getAppCurrentPosition(){if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){return await window.NativePrayerNotifications.getCurrentPosition()}if(!navigator.geolocation)throw new Error('تحديد الموقع غير مدعوم على هذا الجهاز.');return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}))}
 async function getQiblaLocation(){if(!qiblaUI||qiblaUI.locate.disabled)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك مرة واحدة…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، واسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.';qiblaUI.locate.disabled=false}}
 function prayerCenter(){
