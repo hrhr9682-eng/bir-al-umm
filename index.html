@@ -152,6 +152,7 @@ function initHomePrayer(){
   labels.forEach(([key,label])=>{const cell=document.createElement('div');cell.className='home-time';const name=document.createElement('span');name.textContent=label;const value=document.createElement('b');value.textContent=formatPrayerClock(data.data.timings[key]);cell.append(name,value);times.appendChild(cell)});
   place.textContent='المواقيت حسب '+(saved.city||city)+(saved.country?'، '+saved.country:'، الأردن');
   try{localStorage.setItem('birLastTimings',JSON.stringify({t:data.data.timings,p:place.textContent}))}catch(e){}
+  if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative())schedulePrayerWindow(data.data.timings).catch(()=>{});
  }).catch(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('birLastTimings')||'null')}catch(e){}
   if(c&&c.t){const L=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];times.innerHTML='';
    L.forEach(([k,l])=>{const cell=document.createElement('div');cell.className='home-time';const n=document.createElement('span');n.textContent=l;const v=document.createElement('b');v.textContent=formatPrayerClock(c.t[k]);cell.append(n,v);times.appendChild(cell)});
