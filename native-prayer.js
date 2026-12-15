@@ -13,19 +13,31 @@ const prayers = [
   ['Isha', 'صلاة العشاء']
 ];
 
-async function ensureChannel() {
+const soundOptions = {
+  default: { channel: 'prayer-default-v7', name: 'افتراضي', sound: undefined },
+  bird: { channel: 'prayer-bird-v1', name: 'صوت عصفور', sound: 'prayer_bird.wav' },
+  adhan: { channel: 'prayer-adhan-v1', name: 'أذان', sound: 'prayer_adhan.wav' },
+  calm: { channel: 'prayer-calm-v1', name: 'نغمة هادئة', sound: 'prayer_calm.wav' },
+  silent: { channel: 'prayer-silent-v1', name: 'بدون صوت', sound: 'prayer_silent.wav' }
+};
+function selectedSound(prefs) {
+  return soundOptions[(prefs && prefs.soundChoice)] || soundOptions.default;
+}
+async function ensureChannel(choice = 'default') {
   if (Capacitor.getPlatform() === 'android') {
+    const selected = soundOptions[choice] || soundOptions.default;
     try {
-      await LocalNotifications.createChannel({
-        id: 'prayer-times-default-v6',
-        name: 'تنبيهات الصلاة',
+      const channel = {
+        id: selected.channel,
+        name: 'تنبيهات الصلاة - ' + selected.name,
         description: 'تنبيهات دخول وقت الصلاة',
-        sound: 'prayer_tone.wav',
         importance: 5,
         visibility: 1,
         vibration: true,
         lights: true
-      });
+      };
+      if (selected.sound) channel.sound = selected.sound;
+      await LocalNotifications.createChannel(channel);
     } catch (_) {}
   }
 }
@@ -39,7 +51,7 @@ async function requestPermission() {
   if (permission.display !== 'granted') {
     throw new Error('لم يتم السماح بإشعارات التطبيق من أندرويد.');
   }
-  await ensureChannel();
+  return 'granted';
   return 'granted';
 }
 
@@ -78,6 +90,8 @@ async function scheduleDays(days, prefs) {
   }
   await requestPermission();
   await cancelAll();
+  const selected = selectedSound(prefs);
+  await ensureChannel(prefs.soundChoice);
   const notifications = [];
   const now = new Date();
   (Array.isArray(days) ? days.slice(0, 7) : []).forEach((day, dayIndex) => {
@@ -96,7 +110,7 @@ async function scheduleDays(days, prefs) {
         title: 'حان الآن وقت ' + title,
         body: 'تقبّل الله طاعتكم 🌙',
         schedule: { at, allowWhileIdle: true },
-        channelId: 'prayer-times-default-v6',
+        channelId: selected.channel,
         extra: { prayer: key, date: day.date }
       });
     });
@@ -105,15 +119,17 @@ async function scheduleDays(days, prefs) {
   return { native: true, scheduled: notifications.length, days: Array.isArray(days) ? Math.min(days.length, 7) : 0 };
 }
 
-async function scheduleTest() {
+async function scheduleTest(choice = 'default') {
   await requestPermission();
-  const at = new Date(Date.now() + 60 * 1000);
+  await ensureChannel(choice);
+  const selected = soundOptions[choice] || soundOptions.default;
+  const at = new Date(Date.now() + 3 * 1000);
   await LocalNotifications.schedule({ notifications: [{
     id: 5999,
     title: 'تنبيه تجريبي من برّ الوالدين',
     body: 'إذا سمعتِ هذه النغمة فتنبيهات التطبيق تعمل.',
     schedule: { at, allowWhileIdle: true },
-    channelId: 'prayer-times-default-v6'
+    channelId: selected.channel
   }] });
   return true;
 }
