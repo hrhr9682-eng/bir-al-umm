@@ -68,7 +68,7 @@ jobs:
           if main is None:
               raise SystemExit("MainActivity.java not found")
           content = main.read_text(encoding="utf-8")
-          package_match = re.search(r"^package\\s+([\\w.]+);", content, re.M)
+          package_match = re.search(r"^package\s+([\w.]+);", content, re.M)
           if not package_match:
               raise SystemExit("MainActivity package not found")
           package = package_match.group(1)
