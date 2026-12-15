@@ -168,9 +168,11 @@ jobs:
           PY
       - name: Create original notification tones
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           mkdir -p android/app/src/main/res/raw
           python3 - <<'PY'
-          import math, wave, struct
+          import math, wave, struct, subprocess
           from pathlib import Path
           rate = 44100
           root = Path("android/app/src/main/res/raw")
@@ -191,15 +193,23 @@ jobs:
           write("prayer_tone.wav",0.72,[(660,0.0,0.24,False),(880,0.28,0.24,False)])
           write("prayer_bird.wav",1.35,[(2300,0.0,0.17,True),(2600,0.24,0.15,True),(2200,0.52,0.18,True),(2700,0.84,0.17,True)])
           write("prayer_calm.wav",1.8,[(523,0.0,0.38,False),(659,0.48,0.38,False),(784,0.96,0.5,False)])
-          # Original synthesized melodic call-inspired tone; not a copied recording or recitation.
-          write("prayer_adhan.wav",3.2,[(440,0.0,0.48,False),(554,0.55,0.48,False),(659,1.1,0.48,False),(554,1.7,0.48,False),(440,2.25,0.65,False)])
+          # Ten-second original synthesized tone; no sampled voice or copyrighted recording.
+          adhan_notes=[]
+          motif=[(440,0.0,0.48,False),(554,0.55,0.48,False),(659,1.1,0.48,False),(554,1.7,0.48,False),(440,2.25,0.65,False)]
+          for offset in (0.0,2.0,4.0,6.0,8.0):
+              adhan_notes.extend((freq,start+offset,length,chirp) for freq,start,length,chirp in motif if start+offset+length <= 10.0)
+          write("prayer_adhan_source.wav",10.0,adhan_notes)
+          subprocess.run(["ffmpeg","-y","-loglevel","error","-i",str(root/"prayer_adhan_source.wav"),"-codec:a","libmp3lame","-b:a","96k",str(root/"prayer_adhan.mp3")],check=True)
+          (root/"prayer_adhan_source.wav").unlink()
           write("prayer_silent.wav",0.5,[])
           PY
           test -s android/app/src/main/res/raw/prayer_tone.wav
           test -s android/app/src/main/res/raw/prayer_bird.wav
-          test -s android/app/src/main/res/raw/prayer_adhan.wav
+          test -s android/app/src/main/res/raw/prayer_adhan.mp3
+          test ! -e android/app/src/main/res/raw/prayer_adhan_source.wav
           test -s android/app/src/main/res/raw/prayer_calm.wav
           test -s android/app/src/main/res/raw/prayer_silent.wav
+          test "$(ffprobe -v error -show_entries format=duration -of csv=p=0 android/app/src/main/res/raw/prayer_adhan.mp3 | cut -d. -f1)" = "10"
       - name: Force stable debug APK signing key
         run: |
           cat >> android/app/build.gradle <<'GRADLE'
