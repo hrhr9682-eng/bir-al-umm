@@ -58,7 +58,9 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <button class="cta" id="cardBtn">✦ صمّمي بطاقة للوالدين</button>
 <button class="cta ch" id="chBtn">🔥 تحدي اليوم</button>
 <button class="cta" id="heartMsgBtn">♡ رسالة من القلب</button>
-<button class="cta" id="greetingBtn">☀ صباح الخير ومساء الخير</button>
+<button class="cta" id="greetingMorningBtn">☀ صباح الخير</button>
+<button class="cta" id="greetingEveningBtn">🌙 مساء الخير</button>
+<button class="cta" id="tasbeehBtn">📿 المسبحة الإلكترونية</button>
 <button class="cta" id="faithBtn">☪ القرآن الكريم والأذكار</button>
 <section class="home-prayer" aria-label="التاريخ ومواقيت الصلاة"><div class="home-dates"><div class="home-date"><small>التاريخ الميلادي</small><span id="homeGregorian">جارٍ تحميل التاريخ…</span></div><div class="home-date"><small>التاريخ الهجري</small><span id="homeHijri">جارٍ تحميل التاريخ…</span></div></div><div class="home-times" id="homePrayerTimes"><div class="home-time">الفجر<b>—</b></div><div class="home-time">الظهر<b>—</b></div><div class="home-time">العصر<b>—</b></div><div class="home-time">المغرب<b>—</b></div><div class="home-time">العشاء<b>—</b></div></div><div class="home-place" id="homePrayerPlace">جارٍ تحميل مواقيت الصلاة…</div><button type="button" id="homePrayerOpen">إعداد المدينة وتفاصيل المواقيت</button></section><div class="grid" id="grid"></div>
 <div class="foot">لأن الوالدين يستحقان كل الحب والاهتمام</div>
@@ -166,7 +168,7 @@ SECS.slice(0,6).forEach(s=>{const b=document.createElement('button');b.className
 const prayerBtn=document.createElement('button');prayerBtn.className='btn';prayerBtn.innerHTML='<span class="ic">🕌</span><span>مواقيت الصلاة</span>';prayerBtn.onclick=prayerCenter;grid.appendChild(prayerBtn);
 
 
-const tasbeehBtn=document.createElement('button');tasbeehBtn.className='btn';tasbeehBtn.innerHTML='<span class="ic">📿</span><span>المسبحة الإلكترونية</span>';tasbeehBtn.onclick=tasbeehCenter;grid.appendChild(tasbeehBtn);
+
 document.querySelector('.gift').onclick=()=>open('gifts');
 function open(k){const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
 const pers=(x,n)=>{let y=x.replace(/^يا أمي، /,'يا '+n+'، ').replace(/^أمي، /,n+'، ').replace(/يا أمي/,'يا '+n);return y===x?n+'، '+x:y};
@@ -180,27 +182,29 @@ panel.classList.add('on');body.scrollTop=0;try{location.hash=k}catch(e){}}
 
 function tasbeehCenter(){
  pt.textContent='المسبحة الإلكترونية 📿';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري الذكر، واضغطي على الزر مع كل مرة ترددينه فيها. سيُحفظ عدّك على هذا الجهاز.';body.appendChild(intro);
+ const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري الذكر، واضغطي على الزر الكبير مع كل مرة ترددينه فيها. سيُحفظ عدّ كل ذكر على هذا الجهاز.';body.appendChild(intro);
  const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختاري الذكر');
  ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد','سبحان الله وبحمده','سبحان الله العظيم','سبحان الله وبحمده سبحان الله العظيم','لا حول ولا قوة إلا بالله','حسبي الله ونعم الوكيل','لا إله إلا أنت سبحانك إني كنت من الظالمين','أستغفر الله العظيم وأتوب إليه','رب اغفر لي وتب علي إنك أنت التواب الرحيم','اللهم اغفر لي وارحمني واهدني وعافني وارزقني','يا حي يا قيوم برحمتك أستغيث','اللهم أعني على ذكرك وشكرك وحسن عبادتك','اللهم صلّ وسلم على نبينا محمد','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','اللهم إنك عفو تحب العفو فاعف عني'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
  body.appendChild(select);
+ const KEY='birTasbeehCounts';let counts={};try{counts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
  const card=document.createElement('div');card.className='item';card.style.cssText='text-align:center;padding:24px 14px;margin-top:14px';
  const label=document.createElement('div');label.style.cssText='font-size:19px;font-weight:800;color:var(--berry);margin-bottom:12px';
- const value=document.createElement('div');value.style.cssText='font-size:56px;font-weight:800;color:var(--deep);direction:ltr;line-height:1.3;margin:10px 0 18px;font-variant-numeric:tabular-nums';
- const controls=document.createElement('div');controls.style.cssText='display:flex;direction:ltr;flex-direction:row;gap:10px;justify-content:center;align-items:stretch;margin-top:16px;width:100%';
- const make=(txt,style,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText=style;b.addEventListener('click',fn);return b};
- const plus=make('＋ تكرار','flex:1;min-width:0;border:2px solid var(--gold);border-radius:20px;padding:16px 8px;background:linear-gradient(160deg,var(--berry),var(--deep));color:white;font:800 19px Tajawal;cursor:pointer',()=>{counts[select.value]=(Number(counts[select.value])||0)+1;save();update()});
- const minus=make('− إنقاص','flex:1;min-width:0;border:1px solid var(--gold);border-radius:20px;padding:16px 8px;background:var(--card);color:var(--berry);font:800 18px Tajawal;cursor:pointer',()=>{if(counts[select.value]>0){counts[select.value]--;save();update()}});
- const reset=make('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:9px 18px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer;margin-top:10px',()=>{counts[select.value]=0;save();update()});
- controls.append(minus,plus);card.append(label,value,controls,reset);body.appendChild(card);
- const KEY='birTasbeehCounts';let counts={};try{counts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
- function save(){try{localStorage.setItem(KEY,JSON.stringify(counts))}catch(e){}}
- function update(){label.textContent=select.value;value.textContent=String(counts[select.value]||0)}
- 
+ const value=document.createElement('div');value.style.cssText='font-size:64px;font-weight:800;color:var(--deep);direction:ltr;line-height:1.3;margin:12px 0 20px;font-variant-numeric:tabular-nums';
+ const plus=document.createElement('button');plus.type='button';plus.textContent='＋ اضغطي للتسبيح';plus.style.cssText='display:block;width:100%;min-height:76px;border:2px solid var(--gold);border-radius:24px;padding:16px 10px;background:linear-gradient(160deg,var(--berry),var(--deep));color:white;font:800 23px Tajawal;cursor:pointer;touch-action:manipulation';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px';
+ const make=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.addEventListener('click',fn);return b};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(counts))}catch(e){}};
+ const update=()=>{label.textContent=select.value;value.textContent=String(Number(counts[select.value])||0)};
+ const tone=()=>{if(localStorage.getItem('birTapSound')==='off')return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=680;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.035,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.09);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.1);o.onended=()=>x.close().catch(()=>{})}catch(e){}};
+ plus.addEventListener('click',()=>{counts[select.value]=(Number(counts[select.value])||0)+1;save();update();tone()});
+ row.append(make('− إنقاص',()=>{if(Number(counts[select.value])>0){counts[select.value]--;save();update()}}),make('إعادة ضبط هذا الذكر',()=>{counts[select.value]=0;save();update()}));
+ card.append(label,value,plus,row);body.appendChild(card);
  select.addEventListener('change',update);update();
- const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='لكل ذكر عدّ مستقل، ويمكنك الرجوع إليه لاحقاً على الجهاز نفسه.';body.appendChild(note);
+ const note=document.createElement('p');note.style.cssText='font-size:12px;text-align:center;line-height:1.8;color:var(--ink)';note.textContent='لكل ذكر عدّ مستقل. يمكنك إغلاق القسم والعودة لاحقاً لتجدي العدد محفوظاً.';body.appendChild(note);
  panel.classList.add('on');body.scrollTop=0;try{location.hash='tasbeeh'}catch(e){}
 }
+document.getElementById('tasbeehBtn').addEventListener('click',tasbeehCenter);
+
 function qiblaCenter(){
  pt.textContent='اتجاه القبلة 🕋';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='حددي موقعك الحالي أو اكتبي اسم المدينة والدولة لحساب اتجاه القبلة بدقة.';body.appendChild(intro);
@@ -462,8 +466,8 @@ area.oninput=()=>{area.dataset.edited='1'};
 paint();panel.classList.add('on');body.scrollTop=0;
 }
 
-function greetings(){
- pt.textContent='صباح الخير ومساء الخير';body.innerHTML='';
+function greetings(initialPeriod='morning'){
+ pt.textContent=initialPeriod==='evening'?'مساء الخير 🌙':'صباح الخير ☀';body.innerHTML='';
  const groups={
   morning:[
    'صباح الخير يا أمي، أسأل الله أن يملأ قلبك راحة ويومك فرحاً. ❤️',
@@ -494,12 +498,12 @@ function greetings(){
    'اللهم اجعل لوالديّ في هذا المساء نصيباً من الرحمة والسكينة.'
   ]
  };
- const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري تحية الصباح أو المساء، ثم اختاري لمن تهدينها. كل النصوص هنا صيغت خصيصاً للتطبيق.';body.appendChild(intro);
+ const intro=document.createElement('div');intro.className='item';intro.textContent=(initialPeriod==='evening'?'رسائل مسائية دافئة':'رسائل صباحية جميلة')+'، اختاري لمن تهدينها. كل النصوص هنا صيغت خصيصاً للتطبيق.';body.appendChild(intro);
  const mode=document.createElement('div');mode.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px';
  const target=document.createElement('div');target.style.cssText=mode.style.cssText;
  const card=document.createElement('div');card.className='item';card.style.minHeight='120px';
  const actions=document.createElement('div');actions.style.cssText=mode.style.cssText;
- let period='morning',who='both',index=0;
+ let period=initialPeriod,who='both',index=0;
  const names={mother:'يا أمي ❤️',father:'يا أبي 💙',both:'يا أمي وأبي ❤️'};
  function current(){const list=groups[period];return list[(index+ (who==='mother'?0:who==='father'?3:6))%list.length].replace('يا أمي وأبي',names[who]).replace('يا أمي،',names[who]+'،').replace('يا أبي،',names[who]+'،');}
  function draw(){card.textContent=current();}
@@ -508,9 +512,10 @@ function greetings(){
  [['morning','☀ صباح الخير'],['evening','🌙 مساء الخير']].forEach(([v,t])=>{const b=chip(t,()=>setPeriod(v),v===period);b.dataset.v=v;mode.appendChild(b)});
  [['mother','للأم'],['father','للأب'],['both','للوالدين']].forEach(([v,t])=>{const b=chip(t,()=>setWho(v),v===who);b.dataset.v=v;target.appendChild(b)});
  actions.append(chip('رسالة أخرى ↻',()=>{index++;draw()}),chip('نسخ',()=>copyTxt(current())),chip('مشاركة',()=>shareTxt(current()),true));
- body.append(mode,target,card,actions);draw();panel.classList.add('on');body.scrollTop=0;
+ body.append(mode,target,card,actions);setPeriod(initialPeriod);panel.classList.add('on');body.scrollTop=0;
 }
-document.getElementById('greetingBtn').onclick=greetings;
+document.getElementById('greetingMorningBtn').onclick=()=>greetings('morning');
+document.getElementById('greetingEveningBtn').onclick=()=>greetings('evening');
 
 const SURAHS=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
 const AZKAR=[
@@ -681,10 +686,42 @@ document.getElementById('faithBtn').onclick=faithCenter;
 
 function shut(){panel.classList.remove('on');if(typeof handleOrientation==='function'){window.removeEventListener('deviceorientation',handleOrientation,true);window.removeEventListener('deviceorientationabsolute',handleOrientation,true)}try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
+function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 async function share(){const u='https://hrhr9682-eng.github.io/bir-al-umm/';const d={title:'بِرّ الوالدين',text:'تطبيق بِرّ الوالدين — لأن الوالدين يستحقان كل الحب والاهتمام',url:u};try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name==='AbortError')return}const fb='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)+'&quote='+encodeURIComponent(d.text);try{window.location.href=fb}catch(e){toast('انسخي رابط التطبيق وشاركيه على فيسبوك: '+u)}}
 let fs=19;function size(n){fs=Math.min(28,Math.max(15,fs+n*2));document.documentElement.style.setProperty('--fs',fs+'px');toast('حجم الخط '+fs)}
-function settings(){pt.textContent='الإعدادات';body.innerHTML='';const mk=(t,f)=>{const b=document.createElement('button');b.className='next';b.style.cssText='width:80%;margin:0 auto 14px';b.textContent=t;b.onclick=f;body.appendChild(b)};nameFld();mk('تكبير الخط',()=>size(1));mk('تصغير الخط',()=>size(-1));mk('مشاركة التطبيق',share);panel.classList.add('on');body.scrollTop=0}
+async function refreshPrayerNotifications(prefs){
+ try{
+  if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
+   if(!prefs.enabled){await window.NativePrayerNotifications.scheduleDays([],prefs);toast('تم إيقاف تنبيهات الصلاة');return}
+   await window.NativePrayerNotifications.requestPermission();
+   const saved=JSON.parse(localStorage.getItem('birLastTimings')||'null');
+   if(!saved||!saved.t)throw new Error('افتحي مواقيت الصلاة أولاً لتحديث أوقات التنبيه.');
+   const result=await schedulePrayerWindow(saved.t);
+   toast('تم تفعيل التنبيهات الصوتية للصلاة ('+(result.scheduled||0)+' تنبيه قادم)');
+  }else{
+   if(typeof Notification==='undefined')throw new Error('التنبيهات غير مدعومة على هذا الجهاز.');
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted')throw new Error('لم تسمحي بإظهار التنبيهات.');
+   toast('تم السماح بالتنبيهات أثناء فتح التطبيق. للتنبيه والهاتف مغلق استخدمي نسخة أندرويد.');
+  }
+ }catch(e){toast(e.message||'تعذّر إعداد التنبيهات')}
+}
+function settings(){
+ pt.textContent='الإعدادات';body.innerHTML='';
+ const mk=(t,f)=>{const b=document.createElement('button');b.className='next';b.style.cssText='width:100%;margin:0 auto 12px';b.textContent=t;b.type='button';b.addEventListener('click',f);body.appendChild(b);return b};
+ const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:20px 0 10px';body.appendChild(h)};
+ const line=(label,checked,onChange)=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:700';const s=document.createElement('span');s.textContent=label;const i=document.createElement('input');i.type='checkbox';i.checked=!!checked;i.style.cssText='width:22px;height:22px;accent-color:var(--berry)';i.addEventListener('change',()=>onChange(i.checked));l.append(s,i);body.appendChild(l);return i};
+ nameFld();heading('حجم الخط');mk('تكبير الخط ＋',()=>size(1));mk('تصغير الخط −',()=>size(-1));
+ heading('التنبيهات الصوتية لمواقيت الصلاة');
+ let prefs={};try{prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
+ prefs={sound:true,Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,...prefs};
+ line('تفعيل تنبيهات الصلاة',!!prefs.enabled,async v=>{prefs.enabled=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));await refreshPrayerNotifications(prefs)});
+ PRAYER_ALERTS.forEach(([key,label])=>line('تنبيه صلاة '+label,prefs[key]!==false,v=>{prefs[key]=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));if(prefs.enabled)refreshPrayerNotifications(prefs)}));
+ line('صوت عند الضغط على المسبحة والأذكار',localStorage.getItem('birTapSound')!=='off',v=>{localStorage.setItem('birTapSound',v?'on':'off');toast(v?'تم تشغيل صوت اللمس':'تم إيقاف صوت اللمس')});
+ heading('معلومات التطبيق');mk('مشاركة التطبيق',share);mk('حول التطبيق وخصوصية البيانات',()=>toast('عداداتك ورسائلك محفوظة على هذا الجهاز حالياً.'));
+ panel.classList.add('on');body.scrollTop=0;
+}
 document.getElementById('heartMsgBtn').onclick=heartMessage;
 document.getElementById('shareBtn').onclick=share;document.getElementById('cardBtn').onclick=cards;document.getElementById('chBtn').onclick=challenge;
 const TASKS=['اتصل بأمك أو أبيك اليوم واطمئن عليهما','قبّل رأس أمك وأبيك أو يد أحدهما','اكتب لوالديك رسالة شكر قصيرة','حضّر لهما وجبتهما المفضلة','استمع لحكاية من ذكرياتهما دون مقاطعة','ساعدهما في مهمة منزلية قبل أن يطلبا','ادعُ لهما بالصحة والعافية بعد كل صلاة','اجلس معهما عشر دقائق بدون جوال','أحضر لهما وردة أو شيئاً يفرحهما','اسألهما عن أمنية وحاول تحقيقها','اشكرهما أمام العائلة','التقط معهما صورة جميلة واحتفظ بها','اعتذر لهما عن أي موقف أزعجهما','حضّر لهما كوب شاي أو قهوة بيدك','خذهما في نزهة قصيرة إلى مكان يحبانه','اكتب أجمل ما تعلمته من والديك','اتصل بهما فيديو إذا كنت بعيداً','رتّب لهما شيئاً كان يتعبهما','اقرأ لهما آيات من القرآن أو استمع معهما','اسمع نصيحتهما وقل لهما شكراً','تصدّق بنية برّ والديك','شاركهما ضحكة أو ذكرى جميلة','اسألهما عن أجمل يوم في حياتهما','نادِ كل واحد منهما بأحب الألقاب إلى قلبه','تعلّم منهما وصفة أو مهارة','اجلس بقربهما وامنحهما وقتك','اشكرهما على تضحية قدّماها لك','تفقّد صحتهما واحتياجاتهما','ادعُ لوالديك دعاءً من قلبك','قل لهما: أحبكما يا أمي وأبي بصوت مسموع'];
@@ -700,7 +737,7 @@ const r=document.createElement('div');r.style.cssText='display:flex;gap:10px;mar
 [['🔥',i.streak,'أيام متواصلة'],['✅',i.s.total||0,'تحدٍ منجز'],['⭐',(i.s.total||0)*10,'نقطة']].forEach(a=>{const c=document.createElement('div');c.className='item';c.style.cssText='flex:1;margin:0;padding:12px 4px;font-size:14px;line-height:1.5';c.innerHTML='<div style="font-size:26px">'+a[0]+'</div><b style="font-size:22px">'+a[1]+'</b><div>'+a[2]+'</div>';r.appendChild(c)});body.appendChild(r);
 const c=document.createElement('div');c.className='item';c.innerHTML=i.done?'<div style="font-size:42px">🌹</div>أحسنت! أنجزت تحدي اليوم.<br>ارجع بكرة لتحدٍ جديد وحافظ على أيامك المتواصلة.':'<div style="font-size:42px">💝</div><b>'+TASKS[n]+'</b>';body.appendChild(c);
 const w=document.createElement('div');w.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
-if(!i.done)w.appendChild(chip('أنجزته ✓',()=>{const s=chLoad();s.streak=i.streak+1;s.last=i.t;s.total=(s.total||0)+1;chSave(s);chLabel();challenge();if(MILES[s.streak])toast(MILES[s.streak]);if(localStorage.getItem('faithChallengeSound')!=='off')sayFaith('الله أكبر، بارك الله فيك، وجزاك الله خيراً على برّ والديك.')},1));
+if(!i.done)w.appendChild(chip('أنجزته ✓',()=>{const s=chLoad();s.streak=i.streak+1;s.last=i.t;s.total=(s.total||0)+1;chSave(s);chLabel();challenge();if(MILES[s.streak])toast(MILES[s.streak]);if(localStorage.getItem('birTapSound')!=='off')playAppTone()},1));
 w.appendChild(chip('شارك التطبيق',share));body.appendChild(w);panel.classList.add('on');body.scrollTop=0}
 chLabel();
 const THEMES=[{n:'ملكي',bg:['#a3135a','#5a0630'],ink:'#fff',ac:'#f4c95d',img:1},{n:'كريمي',bg:['#fff8f0','#fbe0d6'],ink:'#6d0a3a',ac:'#b9821f',img:1},{n:'ليلي',bg:['#1c1233','#3b1a4f'],ink:'#fff4d6',ac:'#f4c95d',night:1},{n:'وردي',bg:['#ffd1dc','#f58fb0'],ink:'#5a0630',ac:'#8e0f4a',fr:'#fff'}];
