@@ -193,14 +193,18 @@ jobs:
           write("prayer_tone.wav",0.72,[(660,0.0,0.24,False),(880,0.28,0.24,False)])
           write("prayer_bird.wav",1.35,[(2300,0.0,0.17,True),(2600,0.24,0.15,True),(2200,0.52,0.18,True),(2700,0.84,0.17,True)])
           write("prayer_calm.wav",1.8,[(523,0.0,0.38,False),(659,0.48,0.38,False),(784,0.96,0.5,False)])
-          # Ten-second original synthesized tone; no sampled voice or copyrighted recording.
-          adhan_notes=[]
-          motif=[(440,0.0,0.48,False),(554,0.55,0.48,False),(659,1.1,0.48,False),(554,1.7,0.48,False),(440,2.25,0.65,False)]
-          for offset in (0.0,2.0,4.0,6.0,8.0):
-              adhan_notes.extend((freq,start+offset,length,chirp) for freq,start,length,chirp in motif if start+offset+length <= 10.0)
-          write("prayer_adhan_source.wav",10.0,adhan_notes)
-          subprocess.run(["ffmpeg","-y","-loglevel","error","-i",str(root/"prayer_adhan_source.wav"),"-codec:a","libmp3lame","-b:a","96k",str(root/"prayer_adhan.mp3")],check=True)
-          (root/"prayer_adhan_source.wav").unlink()
+          # Use a real human adhan recording released under CC0.
+          # Source: Beautiful adhan.ogg by Adam-synagda, Wikimedia Commons.
+          # License: CC0 1.0; https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+          curl --fail --location --silent --show-error \
+            https://commons.wikimedia.org/wiki/Special:Redirect/file/Beautiful_adhan.ogg \
+            --output /tmp/beautiful_adhan.ogg
+          ffmpeg -y -loglevel error -i /tmp/beautiful_adhan.ogg \
+            -vn -codec:a libmp3lame -b:a 96k android/app/src/main/res/raw/prayer_adhan.mp3
+          rm /tmp/beautiful_adhan.ogg
+          printf '%s\\n' 'Adhan: Beautiful adhan by Adam-synagda, Wikimedia Commons, CC0 1.0.' \
+            'Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg' \
+            > android/app/src/main/assets/adhan-attribution.txt
           write("prayer_silent.wav",0.5,[])
           PY
           test -s android/app/src/main/res/raw/prayer_tone.wav
@@ -209,7 +213,8 @@ jobs:
           test ! -e android/app/src/main/res/raw/prayer_adhan_source.wav
           test -s android/app/src/main/res/raw/prayer_calm.wav
           test -s android/app/src/main/res/raw/prayer_silent.wav
-          test "$(ffprobe -v error -show_entries format=duration -of csv=p=0 android/app/src/main/res/raw/prayer_adhan.mp3 | cut -d. -f1)" = "10"
+          test "$(ffprobe -v error -show_entries format=duration -of csv=p=0 android/app/src/main/res/raw/prayer_adhan.mp3 | cut -d. -f1)" -ge "150"
+          test -s android/app/src/main/assets/adhan-attribution.txt
       - name: Force stable debug APK signing key
         run: |
           cat >> android/app/build.gradle <<'GRADLE'
