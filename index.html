@@ -297,7 +297,7 @@ function qiblaCenter(){
   const status=document.createElement('div');status.className='item';status.id='qiblaStatus';status.style.cssText='text-align:center;line-height:1.9';
   const locate=chip('📍 تحديث موقعي الحالي',getQiblaLocation),search=chip('حساب القبلة حسب المدينة',getQiblaCity);
   actions.append(locate,search);
-  const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords)return;window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon),'_blank','noopener')},1);map.id='qiblaMapBtn';
+  const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords){qiblaUI.status.textContent='حددي موقعك الحالي أولاً.';return}const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon);window.location.href=url},1);map.id='qiblaMapBtn';
   root.append(degree,city,country,actions,status,map);
   qiblaUI={root,arrow,degree,city,country,status,locate,search,map};
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
@@ -308,7 +308,8 @@ function qiblaCenter(){
 }
 function bearingToKaaba(lat,lon){const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon),y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
 function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qiblaUI.arrow.style.transform='rotate('+qiblaBearing+'deg)';qiblaUI.degree.textContent='القبلة: '+Math.round(qiblaBearing)+'° من الشمال';qiblaUI.status.textContent='تم حساب اتجاه القبلة حسب '+label+'. السهم ثابت ولا يتأثر بتحريك الهاتف.';qiblaMapCoords={lat,lon};try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,country:'',updatedAt:Date.now()}))}catch(e){}}
-async function getQiblaLocation(){if(!qiblaUI)return;qiblaUI.status.textContent='جارٍ تحديد موقعك…';try{const pos=window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()?await window.NativePrayerNotifications.getCurrentPosition():await new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(new Error('المتصفح لا يدعم تحديد الموقع.'));navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:300000})});showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. يمكنك السماح به من إعدادات التطبيق أو البحث باسم المدينة.':(e&&e.message)||'تعذّر تحديد الموقع. شغّلي GPS أو استخدمي البحث بالمدينة.'}}
+async function getAppCurrentPosition(){let nativeError=null;if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){try{return await window.NativePrayerNotifications.getCurrentPosition()}catch(e){nativeError=e}}if(navigator.geolocation){try{return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}))}catch(e){if(!nativeError)nativeError=e}}throw nativeError||new Error('تعذّر الوصول إلى خدمة الموقع. فعّلي GPS واسمحي للتطبيق باستخدام الموقع من إعدادات أندرويد.')}
+async function getQiblaLocation(){if(!qiblaUI)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك الحالي…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، ثم اسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.'}finally{qiblaUI.locate.disabled=false}}
 async function getQiblaCity(){const c=qiblaUI.city.value.trim(),co=qiblaUI.country.value.trim();if(!c||!co){qiblaUI.status.textContent='اكتبي المدينة والدولة أولاً.';return}qiblaUI.status.textContent='جارٍ البحث عن موقع المدينة…';try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(c)+'&count=10&language=ar&format=json');if(!r.ok)throw new Error();const rows=(await r.json()).results||[],key=co.toLowerCase(),m=rows.find(x=>(x.country||'').toLowerCase()===key||(key==='jordan'&&x.country_code==='JO')||(key==='الأردن'&&x.country_code==='JO')||(x.country||'').toLowerCase().includes(key))||(rows.length===1?rows[0]:null);if(!m)throw new Error();showQiblaResult(m.latitude,m.longitude,(m.name||c)+(m.country?', '+m.country:''))}catch(e){qiblaUI.status.textContent='لم نعثر على المدينة. جرّبي كتابة اسم المدينة والدولة بالإنجليزية أو حددي موقعك الحالي.'}}
 function prayerCenter(){
  pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
@@ -460,12 +461,7 @@ function prayerCenter(){
  async function useLocation(){
   status.textContent='بانتظار السماح بتحديد موقعك…';locate.disabled=true;
   try{
-   const pos=window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()
-    ?await window.NativePrayerNotifications.getCurrentPosition()
-    :await new Promise((resolve,reject)=>{
-      if(!navigator.geolocation)return reject(new Error('تحديد الموقع غير مدعوم.'));
-      navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:300000});
-    });
+   const pos=await getAppCurrentPosition();
    const lat=pos.coords.latitude,lon=pos.coords.longitude;
    const res=await fetch('https://api.aladhan.com/v1/timings/'+localDate()+'?latitude='+lat+'&longitude='+lon);
    if(!res.ok)throw new Error('تعذّر الاتصال بمصدر المواقيت.');
