@@ -37,7 +37,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .fab{position:absolute;top:2.8%;width:7.9%;aspect-ratio:1;border-radius:50%;border:2px solid #e8c58a;background:radial-gradient(circle at 35% 30%,#c8772e,#7a3a12);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}.fab svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fab:active{transform:scale(.92)}.fab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;border:1.5px solid var(--gold);border-radius:20px;padding:10px 18px;z-index:9;font-weight:700}
 .cta{display:block;width:calc(100% - 32px);margin:18px 16px 0;padding:14px;border-radius:22px;border:2px solid #fff3c4;background:linear-gradient(135deg,#fff1b8,#e8b84a 55%,#b9821f);color:var(--deep);font:800 18px 'Tajawal',sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(185,130,31,.4)}.cta:active{transform:scale(.98)}.fld{display:block;width:100%;margin-bottom:10px;padding:12px 14px;border:1.5px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);font:700 16px 'Tajawal',sans-serif}.chip{background:var(--card);color:var(--ink);border:1.5px solid var(--gold);border-radius:20px;padding:8px 14px;font:700 14px 'Tajawal',sans-serif;cursor:pointer}.chip.big{background:var(--berry);color:#fff;padding:11px 22px;font-size:16px}.chip:focus-visible,.fld:focus-visible,.cta:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cta.ch{background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;border-color:var(--gold);margin-top:12px;box-shadow:0 6px 14px rgba(90,6,48,.3)}
-.dhikr-shortcut{display:block;width:max-content;min-width:150px;margin:12px 16px 8px auto;padding:11px 22px;border:2px solid var(--gold);border-radius:22px;background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;font:800 17px 'Tajawal',sans-serif;cursor:pointer;box-shadow:0 5px 12px rgba(90,6,48,.25)}
+.dhikr-shortcut{display:block;float:right;clear:both;width:max-content;min-width:150px;margin:12px 16px 8px 16px;padding:11px 22px;border:2px solid var(--gold);border-radius:22px;background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;font:800 17px 'Tajawal',sans-serif;cursor:pointer;box-shadow:0 5px 12px rgba(90,6,48,.25)}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -75,13 +75,86 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <script>
 const ICONS={'msg': '<svg viewBox="0 0 64 64"><rect x="7" y="15" width="50" height="35" rx="5" fill="#fff4e8" stroke="#d9a441" stroke-width="1.4"/><path d="M8 19l24 18 24-18" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/><path d="M32 52C23 45 21 41 21 38a5.500 5.500 0 0 1 11-1.600 5.500 5.500 0 0 1 11 1.600c0 3-2 7-11 14z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1" transform="translate(0,-5)"/></svg>', 'story': '<svg viewBox="0 0 64 64"><path d="M5 19v31c10-3 21-3 27 1 6-4 17-4 27-1V19" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M32 17C25 13 15 13 8 16v30c8-3 18-3 24 1z" fill="#fff4e8" stroke="#d9a441" stroke-width="1.4"/><path d="M32 17c7-4 17-4 24-1v30c-8-3-18-3-24 1z" fill="#fff4e8" stroke="#d9a441" stroke-width="1.4"/><path d="M13 23c5-1.500 10-1 14 1M13 29c5-1.500 10-1 14 1M13 35c5-1.500 10-1 14 1" stroke="#e5c28a" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M44 38c-6-4-8-7-8-9.500a3.800 3.800 0 0 1 8-1 3.800 3.800 0 0 1 8 1c0 2.500-2 5.500-8 9.500z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1"/></svg>', 'gift': '<svg viewBox="0 0 64 64"><rect x="11" y="30" width="42" height="26" rx="3" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1"/><rect x="7" y="21" width="50" height="11" rx="3" fill="#ff7aa5" stroke="#9c1b4f" stroke-width="1"/><rect x="28" y="21" width="8" height="35" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M32 21C25 6 11 12 20 21zM32 21C39 6 53 12 44 21z" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><circle cx="32" cy="20" r="3.500" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/></svg>', 'dua': '<svg viewBox="0 0 64 64"><circle cx="32" cy="7" r="3.500" fill="none" stroke="#d9a441" stroke-width="2"/><path d="M32 10v5M23 20l4-6h10l4 6z" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M21 20h22v24a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4z" fill="url(#gl)" stroke="#d9a441" stroke-width="1.600"/><path d="M32 25c5 6 6 10 0 16-6-6-5-10 0-16z" fill="url(#fl)"/><path d="M27 20v28M37 20v28" stroke="#d9a441" stroke-width="1.200"/><rect x="19" y="47" width="26" height="6" rx="2" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M26 53l-2 5h16l-2-5" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/></svg>', 'idea': '<svg viewBox="0 0 64 64"><g stroke="#ffd36b" stroke-width="2.200" stroke-linecap="round"><path d="M32 3v4M10 12l3 3M54 12l-3 3M5 30h4M55 30h4"/></g><path d="M32 9a17 17 0 0 1 10 31v5H22v-5A17 17 0 0 1 32 9z" fill="url(#gl)" stroke="#d9a441" stroke-width="1.600"/><rect x="22" y="45" width="20" height="5" rx="2" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><rect x="25" y="51" width="14" height="5" rx="2.500" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><path d="M32 36c-6-4-8-7-8-9.500a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 2.500-2 5.500-8 9.500z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1"/></svg>', 'frame': '<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="5" fill="url(#gd)" stroke="#a8741a" stroke-width="1"/><rect x="13" y="13" width="38" height="38" rx="2" fill="#fff4e8" stroke="#a8741a" stroke-width="1"/><circle cx="32" cy="29" r="7" fill="#8e0f4a"/><path d="M18 50c1-10 7-13 14-13s13 3 14 13z" fill="#8e0f4a"/><path d="M47 48c-4-3-5-5-5-6.500a2.500 2.500 0 0 1 5-.6 2.500 2.500 0 0 1 5 .6c0 1.500-1 3.500-5 6.500z" fill="url(#pk)" stroke="#9c1b4f" stroke-width="1" transform="translate(2,0)"/></svg>'};
 const SECS=[
-{k:'msg',t:'رسائل للوالدين',i:'msg',l:['أمي وأبي، أنتما نعمة أحمد الله عليها كل يوم.','اللهم احفظكما لي، واجعلني سبباً في سعادتكما.','مهما كبرت، سأبقى محتاجاً لدعائكما ورضاكما.','شكراً يا أمي وأبي على الحب والتعب وكل ما قدمتماه.','أحبكما، وأسأل الله أن يمدّ في عمريكما بالصحة والعافية.','يا أبي، كنتَ السند والأمان، فجزاك الله عني خيراً.']},
+{k:'msg',t:'رسائل للوالدين',i:'msg',l:[
+'أمي وأبي، أنتما أجمل نعمة في عمري، وأسأل الله أن يرزقني برّكما كما تستحقان.',
+'يا أمي، مهما ابتعدت بي الأيام، يبقى صوتك أقرب طريق إلى الطمأنينة.',
+'يا أبي، تعبك الذي لم تحكِ عنه أراه اليوم في كل نعمة أعيشها، شكراً من القلب.',
+'أمي وأبي، سامحاني على كل مرة غلبني فيها الانشغال، فأنتما أولى الناس بوقتي واهتمامي.',
+'أريد أن أكون سبب ابتسامتكما، لا سبب قلقكما؛ اللهم أعنّي على ذلك.',
+'أمي، دعواتك رافقتني في طرق لم تكوني معي فيها، فكيف أنسى فضلك؟',
+'أبي، وجودك سند لا تصفه الكلمات، ربي يطيل عمرك على طاعته ورضاه.',
+'كلما كبرت فهمت أن أجمل العطاء كان ما قدمتماه لي دون انتظار مقابل.',
+'أمي وأبي، لا أريد أن أؤجل كلمة أحبكما؛ أحبكما اليوم وكل يوم.',
+'إن قصّرت في السؤال أو الزيارة، فلا يعني ذلك أن مكانتكما قلّت في قلبي. سامحاني.',
+'يا أمي، أتمنى أن أردّ لك بعضاً من سهر الليالي بصحبة واهتمام وراحة.',
+'يا أبي، أريد أن أسمع حكاياتك أكثر، وأن أحفظ تفاصيلك قبل أن تسرقها الأيام.',
+'أمي وأبي، يكفيني فخراً أنني ابنتكما، وأسأل الله أن يجعلني ابنة بارة.',
+'شكراً لكل لقمة أعددتماها، ولكل خوف أخفيتماه، ولكل دعوة رفعتماها من أجلي.',
+'اللهم لا تجعلني أعتاد وجود والديّ حتى أنسى شكر هذه النعمة.',
+'أمي، ابتسامتك عيد صغير في قلبي، فالله لا يحرمني رؤيتها.',
+'أبي، نصيحتك قد تبدو بسيطة، لكنها تبقى في قلبي وقت الحاجة.',
+'أتمنى أن أمنحكما من وقتي اهتماماً يليق بكل الوقت الذي منحتُماني إياه.',
+'أمي وأبي، إن لم أستطع ردّ جميلكما، فأسأل الله أن يجزيكما عني خير الجزاء.',
+'أريد أن تكونا مطمئنين أن لكما في يومي نصيباً من السؤال والدعاء والمحبة.',
+'يا رب اجعلني خفيفة على قلب أمي وأبي، عوناً لهما لا عبئاً عليهما.',
+'أحبكما حباً لا يحتاج مناسبة، وأدعو الله أن يجمعنا دائماً على الخير.',
+'كل يوم يمرّ أزداد يقيناً أن رضاكما وراحة قلبيكما من أعظم ما أسعى إليه.',
+'أمي وأبي، إن خانني التعبير، فدعائي لكما لا ينقطع وامتناني لا ينتهي.'
+]},
 {k:'story',t:'مواقف مؤثرة',i:'story',l:['جاء رجل إلى النبي ﷺ وسأله: من أحق الناس بحسن صحابتي؟ فقال: أمك، ثم أمك، ثم أمك، ثم أبوك.','قال الله تعالى: وَبِالْوَالِدَيْنِ إِحْسَانًا.','من البرّ أن تذكر فضل والديك، وتحسن إليهما في حضورهما وغيابهما.']},
-{k:'gift',t:'هدايا وتوزيعات',i:'gift',l:['تعليقة نفاش باسم والدتك أو والدك، هدية تبقى ذكرى في بيتهما.','ميدالية نفاش باسمهما، هدية صغيرة ترافقهما كل يوم.','لوحة نفاش مشكّلة بألوانهما المفضلة، تزيّن جدار البيت.','أشغال نفاش مشكّلة بحسب الطلب، بالاسم أو الشكل الذي يحبانه.','باقة ورد مع بطاقة بخط يدك.','ألبوم صور يجمع أجمل ذكريات العائلة.','هدية بسيطة لكل واحد منهما مع كلمة شكر.','حضّر لهما وجبتهما المفضلة.','خصص وقتاً عائلياً جميلاً يجمعكما.']},
-{k:'dua',t:'أدعية للوالدين',i:'dua',l:['رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا.','اللهم احفظ أمي وأبي، وألبسهما ثوب الصحة والعافية.','اللهم ارزقني برّهما، ورضاهما، والدعاء لهما في حياتهما وبعد مماتهما.','اللهم اجزهما عني خير الجزاء، وأقرّ أعينهما بما تحبان.']},
-{k:'idea',t:'أفكار لبرّ الوالدين',i:'idea',l:['اتصل بهما كل يوم ولو لدقائق.','اجلس معهما واستمع لحكاياتهما دون استعجال.','قبّل رأسيهما ويديهما عند اللقاء والوداع.','اصحبهما في نزهة إلى مكان يحبانه.','ساعدهما في البيت قبل أن يطلبا.','اسألهما عن أمنية وحاول تحقيقها.']},
+{k:'gift',t:'هدايا وتوزيعات',i:'gift',l:['تعليقة نفاش باسم والدتك أو والدك، هدية تبقى ذكرى في بيتهما.','ميدالية نفاش باسميهما، هدية صغيرة ترافقهما كل يوم.','لوحة نفاش بألوانهما المفضلة، تزيّن جدار البيت.','باقة ورد مع بطاقة بخط يدك.','ألبوم صور يجمع أجمل ذكريات العائلة.','هدية بسيطة لكل واحد منهما مع كلمة شكر.','حضّر لهما وجبتهما المفضلة.','خصص وقتاً عائلياً جميلاً يجمعكما.']},
+{k:'dua',t:'أدعية للوالدين',i:'dua',l:[
+'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا.',
+'اللهم احفظ أمي وأبي، وألبسهما ثوب الصحة والعافية، وأطل عمرهما في طاعتك.',
+'اللهم ارزقني برّ والديّ ورضاهما، وأعنّي على الإحسان إليهما قولاً وعملاً.',
+'اللهم اجزهما عني خير الجزاء، وأقرّ أعينهما بما تحبان وترضى.',
+'اللهم أذهب عن قلبيهما الهم والحزن، وارزقهما راحة البال وسكينة النفس.',
+'يا رب لا تريني في أمي وأبي بأساً يبكيني، واحفظهما من كل مكروه.',
+'اللهم كما رعَياني صغيراً فارحمهما، وبارك لهما، واجعلني عوناً وسنداً لهما.',
+'اللهم ارزق والديّ رزقاً حلالاً واسعاً مباركاً، واكفهما بحلالك عن حرامك.',
+'اللهم اشفِ كل ألم في جسديهما، وخفف عنهما التعب، وأسبغ عليهما العافية.',
+'اللهم نوّر قلب أمي وأبي بالإيمان والرضا، واجعل أيامهما عامرة بذكرك.',
+'اللهم أعنّي على خدمتهما دون تذمّر، وعلى إدخال السرور إلى قلبيهما.',
+'اللهم لا تجعلني من الغافلين عن حقهما، وذكّرني بالسؤال عنهما والدعاء لهما.',
+'اللهم اغفر لوالديّ وارحمهما، وارضَ عنهما، وتقبّل صالح أعمالهما.',
+'اللهم اجعل بيتهما عامراً بالمودة والرحمة والطمأنينة، واصرف عنهما كل سوء.',
+'اللهم ارزقهما صحبة طيبة وقلوباً رحيمة وأياماً جميلة.',
+'اللهم اجعل ما قدّماه لنا في ميزان حسناتهما، وضاعف لهما الأجر والثواب.',
+'اللهم إن كانا مهمومين ففرّج همّهما، وإن كانا متعبين فأرح جسديهما، وإن كانا خائفين فطمئن قلبيهما.',
+'اللهم بارك في أعمار والديّ وأعمالهما، واختم لهما بخير وأنت راضٍ عنهما.',
+'اللهم ارحم والديّ إن كانا أحياءً فاحفظهما، وإن كانا عندك فارحمهما واغفر لهما.',
+'ربنا اغفر لي ولوالديّ وللمؤمنين يوم يقوم الحساب.'
+]},
+{k:'idea',t:'أفكار لبرّ الوالدين',i:'idea',l:[
+'اتصل بهما كل يوم، ولو لدقائق قليلة، واسأل عن حالهما بصدق.',
+'زرهما دون مناسبة، واجعل الزيارة عادة لا موعداً مؤجلاً.',
+'اجلس معهما وأغلق هاتفك، وامنحهما انتباهك كاملاً.',
+'اسألهما عن يومهما، ثم استمع حتى النهاية دون مقاطعة.',
+'حضّر لهما وجبة يحبانها، أو شاركهما فنجان قهوة وحديثاً هادئاً.',
+'اقضِ عنهما مشواراً أو معاملة متعبة قبل أن يطلبا ذلك.',
+'ساعد في ترتيب البيت أو حمل الأغراض أو شراء احتياجاتهما.',
+'رتّب أدويتهما ومواعيدهما بطريقة واضحة، إذا رغبا بمساعدتك.',
+'افتح لهما مكالمة فيديو مع قريب يشتاقان إليه.',
+'اطلب منهما أن يعلّماك وصفة أو مهارة أو حكاية من الماضي.',
+'احفظ قصصهما وصورهما القديمة، واكتب أسماء الأشخاص والتواريخ.',
+'اسألهما عن أمنية صغيرة، وحاول تحقيقها بما تستطيع.',
+'رافقهما إلى الطبيب أو السوق أو مكان يحبانه.',
+'أرسل رسالة صباحية أو مسائية فيها دعاء وكلمة حنان.',
+'لا ترفع صوتك عند الاختلاف، واختر كلماتك بلطف واحترام.',
+'اشكرهما على أمر محدد فعلَاه، ولا تكتفِ بكلمة شكر عامة.',
+'أدخل السرور على قلبهما بخبر جميل أو صورة أو ذكرى.',
+'علّمهما استخدام ميزة في الهاتف بهدوء، دون استعجال أو تضجر.',
+'اجعل لهما وقتاً ثابتاً في أسبوعك لا تزاحمه المشاغل.',
+'ادعُ لهما في صلاتك، واذكرهما بالخير أمام الناس.',
+'إذا تعبا، خفف عنهما المسؤوليات ولا تنتظر أن يطلبا.',
+'قدّم لهما هدية بسيطة من شيء يحتاجانه فعلاً.',
+'اجمع أفراد العائلة على جلسة محبة تفرحهما.',
+'استأذنهما قبل اتخاذ قرار يمسّهما، وخذ رأيهما باهتمام.',
+'سامحهما على الزلات، وتذكّر فضلهما عند لحظات الاختلاف.'
+]},
 {k:'frame',t:'براويز مميزة',i:'frame',l:['برواز «أمي وأبي… أجمل نعمة».','برواز بصورة العائلة وعبارة «دام عزكما».','برواز «رضاكما غايتي».','برواز بتاريخ مميز واسم الوالدين.']},
-{k:'gifts',t:'دلّي غيرك على الخير',i:'msg',l:['سُئل النبي ﷺ: من أحق الناس بحسن صحبتي؟ فقال: «أمك، ثم أمك، ثم أمك، ثم أبوك». فكن من الواصلين.','شاركي هذا التطبيق مع من تحبين لتنالي الأجر معهم.','جرّبت تطبيق بِرّ الوالدين وعجبني، شاركوه مع أهلكم وأحبابكم.','هدايا نفاش مشكّلة بالاسم وبحسب الطلب، تواصلوا مع صفحة شام الكرامة.']}];
+{k:'gifts',t:'دلّي غيرك على الخير',i:'msg',l:['سُئل النبي ﷺ: من أحق الناس بحسن صحابتي؟ فقال: «أمك، ثم أمك، ثم أمك، ثم أبوك». فكن من الواصلين.','شاركي هذا التطبيق مع من تحبين لتنالي الأجر معهم.','جرّبت تطبيق بِرّ الوالدين وعجبني، شاركوه مع أهلكم وأحبابكم.']}
+];
 
 let prayerAlertTimings=null,prayerAlertTimer=null;
 const PRAYER_ALERTS=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
@@ -340,10 +413,26 @@ function prayerCenter(){
  const noneBtn=chip('إلغاء اختيار الكل',()=>{prayerChecks.forEach(([,cb])=>cb.checked=false);master.checked=false;master.dispatchEvent(new Event('change'))});
  quick.append(allBtn,noneBtn);alertBox.appendChild(quick);
  const alertStatus=document.createElement('div');alertStatus.style.cssText='font-size:12px;color:var(--berry);margin-top:8px';alertBox.appendChild(alertStatus);
- function saveAlertPrefs(){
+  const testSound=chip('🔊 جرّبي صوت التنبيه بعد دقيقة',async()=>{
+   testSound.disabled=true;alertStatus.textContent='جارٍ تجهيز تنبيه تجريبي بعد دقيقة…';
+   try{
+    if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
+     await window.NativePrayerNotifications.scheduleTest();
+     alertStatus.textContent='تم تجهيز تنبيه تجريبي. اتركي التطبيق بالخلفية وانتظري دقيقة، وتأكدي أن صوت الهاتف ليس صامتاً.';
+    }else{
+     if(!('Notification'in window))throw new Error('الإشعارات غير مدعومة على هذا الجهاز.');
+     if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw new Error('لم يتم السماح بالإشعارات.');
+     setTimeout(()=>{try{new Notification('تنبيه تجريبي من برّ الوالدين',{body:'إذا سمعتِ هذا التنبيه فالإشعارات تعمل.'})}catch(e){}},60000);
+     alertStatus.textContent='سيظهر تنبيه تجريبي بعد دقيقة إذا بقي المتصفح مسموحاً له بالإشعارات.';
+    }
+   }catch(error){alertStatus.textContent=error.message||'تعذّر تجهيز التنبيه التجريبي.'}
+   finally{testSound.disabled=false}
+  });
+  testSound.style.marginTop='8px';alertBox.appendChild(testSound);
+ function saveAlertPrefs(skipNativeSchedule=false){
   const p={enabled:master.checked};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);
   localStorage.setItem('birPrayerAlerts',JSON.stringify(p));
-  if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()&&window.__birCurrentPrayerTimings){
+  if(!skipNativeSchedule&&window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
    schedulePrayerWindow(window.__birCurrentPrayerTimings).then(result=>{
     alertStatus.textContent=p.enabled?'تم تجهيز '+result.scheduled+' تنبيهات صلاة على هذا الجهاز.':'تم إيقاف تنبيهات الصلاة.';
    }).catch(error=>{alertStatus.textContent=error.message||'تعذرت جدولة تنبيهات الصلاة.'});
