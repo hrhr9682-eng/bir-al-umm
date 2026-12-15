@@ -631,6 +631,7 @@ function faithCenter(){
  let azkarCounts={};try{azkarCounts=JSON.parse(localStorage.getItem(AZKAR_COUNT_KEY))||{}}catch(e){}
  function saveAzkarCounts(){try{localStorage.setItem(AZKAR_COUNT_KEY,JSON.stringify(azkarCounts))}catch(e){}}
  function playDhikrTap(){
+  if(localStorage.getItem('birTapSound')==='off')return;
   try{
    const AudioCtx=window.AudioContext||window.webkitAudioContext;
    if(!AudioCtx)return;
