@@ -58,6 +58,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <button class="cta" id="cardBtn">✦ صمّمي بطاقة للوالدين</button>
 <button class="cta ch" id="chBtn">🔥 تحدي اليوم</button>
 <button class="cta" id="heartMsgBtn">♡ رسالة من القلب</button>
+<button class="cta" id="greetingBtn">☀ صباح الخير ومساء الخير</button>
 <button class="cta" id="faithBtn">☪ القرآن الكريم والأذكار</button>
 <section class="home-prayer" aria-label="التاريخ ومواقيت الصلاة"><div class="home-dates"><div class="home-date"><small>التاريخ الميلادي</small><span id="homeGregorian">جارٍ تحميل التاريخ…</span></div><div class="home-date"><small>التاريخ الهجري</small><span id="homeHijri">جارٍ تحميل التاريخ…</span></div></div><div class="home-times" id="homePrayerTimes"><div class="home-time">الفجر<b>—</b></div><div class="home-time">الظهر<b>—</b></div><div class="home-time">العصر<b>—</b></div><div class="home-time">المغرب<b>—</b></div><div class="home-time">العشاء<b>—</b></div></div><div class="home-place" id="homePrayerPlace">جارٍ تحميل مواقيت الصلاة…</div><button type="button" id="homePrayerOpen">إعداد المدينة وتفاصيل المواقيت</button></section><div class="grid" id="grid"></div>
 <div class="foot">لأن الوالدين يستحقان كل الحب والاهتمام</div>
@@ -445,6 +446,56 @@ actions.append(chip('نسخ الرسالة',()=>copyTxt(area.value)),chip('مش�
 choose('mother','أمي ❤️');
 panel.classList.add('on');body.scrollTop=0;
 }
+
+function greetings(){
+ pt.textContent='صباح الخير ومساء الخير';body.innerHTML='';
+ const groups={
+  morning:[
+   'صباح الخير يا أمي، أسأل الله أن يملأ قلبك راحة ويومك فرحاً. ❤️',
+   'صباح النور يا أبي، ربي يحفظك ويقوّيك ويجعل يومك مباركاً.',
+   'صباح يبدأ بالحمد، ودعوة صادقة: اللهم احفظ والديّ وبارك في أيامهما.',
+   'لأمي وأبي: أتمنى لكما صباحاً هادئاً يشبه طيبة قلبيكما.',
+   'صباحكم رضا وطمأنينة، وأسأل الله أن يبعد عنكما كل تعب.',
+   'صباح الخير لمن علّماني معنى الحب والصبر والعطاء.',
+   'يا رب في هذا الصباح ارزق أمي وأبي الصحة والعافية وسعة البال.',
+   'أمي، وجودك في حياتي نعمة؛ صباحك محبة ورضا.',
+   'أبي، دعواتك تسندني؛ صباحك خير وبركة.',
+   'صباح جميل لأغلى الناس، لا تنسوا أنكم في دعائي دائماً.',
+   'اللهم اجعل هذا الصباح بداية فرح وخير لوالديّ.',
+   'صباح الورد لقلبين لا يعوّضهما أحد؛ أمي وأبي.'
+  ],
+  evening:[
+   'مساء الخير يا أمي، الله يجعل مساءك راحة وطمأنينة ويبعد عنك كل هم. ❤️',
+   'مساء النور يا أبي، ربي يحفظك ويجزيك عني كل خير.',
+   'في هدوء المساء، أرفع دعائي: اللهم احفظ والديّ وارضَ عنهما.',
+   'مساؤكما محبة ورضا، وأيامكما القادمة أجمل بإذن الله.',
+   'أمي وأبي، أتمنى أن ينتهي يومكما بابتسامة وقلب مطمئن.',
+   'مساء الخير لمن كانا أجمل أمان في عمري.',
+   'اللهم أرح قلب أمي وأبي، وامنحهما نوماً هانئاً وصحة دائمة.',
+   'أمي، شكراً لأنكِ دعوة جميلة ترافق أيامي؛ مساءك سعادة.',
+   'أبي، مهما ابتعدت تبقى في القلب؛ مساءك خير.',
+   'مساء يحمل لكم دعوة صادقة بأن يحفظكم الله من كل سوء.',
+   'قبل أن ينتهي اليوم، أقول لكما: أحبكما وأحمد الله عليكما.',
+   'اللهم اجعل لوالديّ في هذا المساء نصيباً من الرحمة والسكينة.'
+  ]
+ };
+ const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري تحية الصباح أو المساء، ثم اختاري لمن تهدينها. كل النصوص هنا صيغت خصيصاً للتطبيق.';body.appendChild(intro);
+ const mode=document.createElement('div');mode.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px';
+ const target=document.createElement('div');target.style.cssText=mode.style.cssText;
+ const card=document.createElement('div');card.className='item';card.style.minHeight='120px';
+ const actions=document.createElement('div');actions.style.cssText=mode.style.cssText;
+ let period='morning',who='both',index=0;
+ const names={mother:'يا أمي ❤️',father:'يا أبي 💙',both:'يا أمي وأبي ❤️'};
+ function current(){const list=groups[period];return list[(index+ (who==='mother'?0:who==='father'?3:6))%list.length].replace('يا أمي وأبي',names[who]).replace('يا أمي،',names[who]+'،').replace('يا أبي،',names[who]+'،');}
+ function draw(){card.textContent=current();}
+ function setPeriod(v){period=v;index=0;mode.querySelectorAll('button').forEach(b=>b.classList.toggle('big',b.dataset.v===v));draw()}
+ function setWho(v){who=v;index=0;target.querySelectorAll('button').forEach(b=>b.classList.toggle('big',b.dataset.v===v));draw()}
+ [['morning','☀ صباح الخير'],['evening','🌙 مساء الخير']].forEach(([v,t])=>{const b=chip(t,()=>setPeriod(v),v===period);b.dataset.v=v;mode.appendChild(b)});
+ [['mother','للأم'],['father','للأب'],['both','للوالدين']].forEach(([v,t])=>{const b=chip(t,()=>setWho(v),v===who);b.dataset.v=v;target.appendChild(b)});
+ actions.append(chip('رسالة أخرى ↻',()=>{index++;draw()}),chip('نسخ',()=>copyTxt(current())),chip('مشاركة',()=>shareTxt(current()),true));
+ body.append(mode,target,card,actions);draw();panel.classList.add('on');body.scrollTop=0;
+}
+document.getElementById('greetingBtn').onclick=greetings;
 
 const SURAHS=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
 const AZKAR=[
