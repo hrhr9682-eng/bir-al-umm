@@ -71,7 +71,7 @@ jobs:
           ]
           missing = [p for p in permissions if f'android:name="{p}"' not in content]
           if missing:
-              insertion = "".join(f'    <uses-permission android:name="{p}" />\\n' for p in missing)
+              insertion = "".join(f'    <uses-permission android:name="{p}" />\n' for p in missing)
               if "<application" not in content:
                   raise SystemExit("AndroidManifest.xml has no application element")
               content = content.replace("<application", insertion + "    <application", 1)
