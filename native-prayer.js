@@ -16,7 +16,7 @@ const prayers = [
 const soundOptions = {
   default: { channel: 'prayer-default-v8', name: 'افتراضي', sound: 'prayer_tone' },
   bird: { channel: 'prayer-bird-v2', name: 'عصفور', sound: 'prayer_bird' },
-  adhan: { channel: 'prayer-adhan-v3', name: 'أذان', sound: 'prayer_adhan' },
+  adhan: { channel: 'prayer-adhan-v4', name: 'أذان (اختبار العصفور)', sound: 'prayer_bird' },
   calm: { channel: 'prayer-calm-v2', name: 'نغمة هادئة', sound: 'prayer_calm' },
   silent: { channel: 'prayer-silent-v2', name: 'بدون صوت', sound: 'prayer_silent' }
 };
