@@ -274,7 +274,19 @@ function qiblaCenter(){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
  if(saved.lat!=null&&saved.lon!=null)showResult(saved.lat,saved.lon,saved.city||'موقعك المحفوظ');
  else {degree.textContent='حددي موقعك لحساب اتجاه القبلة';status.textContent='يمكنك تحديد موقعك أو البحث باسم أي مدينة في العالم.'}
- if(window.DeviceOrientationEvent){
+ if(window.NativeCompass&&window.NativeCompass.isNative()){
+  try{
+   if(window.__qiblaCompassListener){window.__qiblaCompassListener.remove();window.__qiblaCompassListener=null}
+   window.NativeCompass.stop().catch(()=>{});
+   window.NativeCompass.addListener(event=>{
+    const value=Number(event&&event.heading);
+    if(!Number.isFinite(value))return;
+    heading=(value+360)%360;orientationReady=true;updateCompass();
+    status.textContent='البوصلة تعمل من حساس الهاتف. حرّكيه ببطء حتى يستقر السهم باتجاه الكعبة.';
+   }).then(handle=>{window.__qiblaCompassListener=handle});
+   window.NativeCompass.start().catch(()=>{status.textContent='تعذّر تشغيل حساس البوصلة. تأكدي من إبعاد الهاتف عن المعادن والأجهزة المغناطيسية.'});
+  }catch(e){status.textContent='حساس البوصلة غير متاح في هذا الهاتف.'}
+ }else if(window.DeviceOrientationEvent){
   window.removeEventListener('deviceorientation',handleOrientation,true);
   window.removeEventListener('deviceorientationabsolute',handleOrientation,true);
   window.addEventListener('deviceorientation',handleOrientation,true);
