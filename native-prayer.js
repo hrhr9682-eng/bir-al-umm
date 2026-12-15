@@ -85,7 +85,7 @@ async function scheduleDays(days, prefs) {
     const [year, month, date] = parts;
     prayers.forEach(([key, title], prayerIndex) => {
       if (prefs[key] === false || !day.timings[key]) return;
-      const match = String(day.timings[key]).match(/^(\\d{1,2}):(\\d{2})/);
+      const match = String(day.timings[key]).match(/^(\d{1,2}):(\d{2})/);
       if (!match) return;
       const at = new Date(year, month - 1, date, Number(match[1]), Number(match[2]), 0, 0);
       if (at.getTime() <= now.getTime()) return;
