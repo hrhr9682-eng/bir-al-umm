@@ -186,12 +186,12 @@ function tasbeehCenter(){
  const card=document.createElement('div');card.className='item';card.style.cssText='text-align:center;padding:24px 14px;margin-top:14px';
  const label=document.createElement('div');label.style.cssText='font-size:19px;font-weight:800;color:var(--berry);margin-bottom:12px';
  const value=document.createElement('div');value.style.cssText='font-size:56px;font-weight:800;color:var(--deep);direction:ltr;line-height:1.3;margin:10px 0 18px;font-variant-numeric:tabular-nums';
- const controls=document.createElement('div');controls.style.cssText='display:flex;direction:rtl;gap:10px;justify-content:center;align-items:stretch;margin-top:16px;width:100%';
+ const controls=document.createElement('div');controls.style.cssText='display:flex;direction:ltr;flex-direction:row;gap:10px;justify-content:center;align-items:stretch;margin-top:16px;width:100%';
  const make=(txt,style,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText=style;b.addEventListener('click',fn);return b};
  const plus=make('＋ تكرار','flex:1;min-width:0;border:2px solid var(--gold);border-radius:20px;padding:16px 8px;background:linear-gradient(160deg,var(--berry),var(--deep));color:white;font:800 19px Tajawal;cursor:pointer',()=>{counts[select.value]=(Number(counts[select.value])||0)+1;save();update()});
  const minus=make('− إنقاص','flex:1;min-width:0;border:1px solid var(--gold);border-radius:20px;padding:16px 8px;background:var(--card);color:var(--berry);font:800 18px Tajawal;cursor:pointer',()=>{if(counts[select.value]>0){counts[select.value]--;save();update()}});
  const reset=make('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:9px 18px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer;margin-top:10px',()=>{counts[select.value]=0;save();update()});
- controls.append(plus,minus);card.append(label,value,controls,reset);body.appendChild(card);
+ controls.append(minus,plus);card.append(label,value,controls,reset);body.appendChild(card);
  const KEY='birTasbeehCounts';let counts={};try{counts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(counts))}catch(e){}}
  function update(){label.textContent=select.value;value.textContent=String(counts[select.value]||0)}
