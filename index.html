@@ -280,6 +280,7 @@ function qiblaCenter(){
 function prayerCenter(){
  pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='تابعي مواقيت الصلاة في مدينتك حول العالم، وحدّثي موقعك متى شئتِ.';body.appendChild(intro);
+ const qiblaButton=chip('🕋 فتح اتجاه القبلة',qiblaCenter,true);body.appendChild(qiblaButton);
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
  const city=document.createElement('input');city.className='fld';city.placeholder='المدينة — مثال: Amman';city.value=saved.city||'Amman';city.setAttribute('aria-label','المدينة');
  const country=document.createElement('input');country.className='fld';country.placeholder='الدولة — مثال: Jordan';country.value=saved.country||'Jordan';country.setAttribute('aria-label','الدولة');
@@ -290,8 +291,8 @@ function prayerCenter(){
  actions.append(load,locate);body.append(city,country,actions,status,results);
  const names=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
  const alertBox=document.createElement('div');alertBox.className='item';alertBox.style.cssText='text-align:right;margin:12px 0';
- const alertTitle=document.createElement('b');alertTitle.textContent='🔔 تنبيهات وقت الصلاة بدون صوت';alertBox.appendChild(alertTitle);
- const alertHint=document.createElement('p');alertHint.textContent='تظهر كإشعار عادي عندما يكون التطبيق مفتوحاً.';alertHint.style.cssText='font-size:13px;line-height:1.8;margin:7px 0';alertBox.appendChild(alertHint);
+ const alertTitle=document.createElement('b');alertTitle.textContent='🔔 تنبيهات الصلاة بصوت الهاتف الافتراضي';alertBox.appendChild(alertTitle);
+ const alertHint=document.createElement('p');alertHint.textContent='يستخدم التطبيق نغمة الإشعار الافتراضية المضبوطة على هاتفك، ويمكن تغييرها من إعدادات إشعارات التطبيق.';alertHint.style.cssText='font-size:13px;line-height:1.8;margin:7px 0';alertBox.appendChild(alertHint);
  let alertPrefs={};try{alertPrefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
  const masterLabel=document.createElement('label');masterLabel.style.cssText='display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:800';
  const master=document.createElement('input');master.type='checkbox';master.checked=!!alertPrefs.enabled;masterLabel.append(master,document.createTextNode('تفعيل تنبيهات الصلاة'));alertBox.appendChild(masterLabel);
