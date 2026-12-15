@@ -241,6 +241,7 @@ const grid=document.getElementById('grid'),panel=document.getElementById('panel'
 let idx={};
 SECS.slice(0,6).forEach(s=>{const b=document.createElement('button');b.className='btn';b.innerHTML='<span class="ic">'+ICONS[s.i]+'</span><span>'+s.t+'</span>';b.onclick=()=>open(s.k);grid.appendChild(b)});
 const prayerBtn=document.createElement('button');prayerBtn.className='btn';prayerBtn.innerHTML='<span class="ic">🕌</span><span>مواقيت الصلاة</span>';prayerBtn.onclick=prayerCenter;grid.appendChild(prayerBtn);
+const qiblaBtn=document.createElement('button');qiblaBtn.className='btn';qiblaBtn.innerHTML='<span class="ic">🕋</span><span>اتجاه القبلة</span>';qiblaBtn.onclick=qiblaCenter;grid.appendChild(qiblaBtn);
 
 
 
@@ -282,39 +283,43 @@ document.getElementById('tasbeehBtn').addEventListener('click',tasbeehCenter);
 
 let qiblaUI=null,qiblaBearing=null,qiblaMapCoords=null;
 function qiblaCenter(){
- pt.textContent='اتجاه القبلة 🕋';if(qiblaUI&&qiblaUI.root.parentNode===body){panel.classList.add('on');return}body.replaceChildren();
+ pt.textContent='اتجاه القبلة 🕋';
  if(!qiblaUI){
-  const root=document.createElement('div'),intro=document.createElement('div');intro.className='item';intro.textContent='اتجاه القبلة ثابت حسب المدينة المحفوظة، أو عمّان إذا لم يتم حفظ موقع سابق. لتحديثه اضغطي زر تحديث موقعي الحالي.';root.appendChild(intro);
-  const compass=document.createElement('div');compass.style.cssText='width:220px;height:220px;max-width:68vw;max-height:68vw;border:5px solid var(--gold);border-radius:50%;margin:16px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
-  const north=document.createElement('b');north.textContent='شمال';north.style.cssText='position:absolute;top:9px;color:var(--berry);font-size:15px';
-  const arrow=document.createElement('div');arrow.textContent='▲';arrow.style.cssText='font-size:68px;color:var(--berry);transform:rotate(0deg)';
-  arrow.id='qiblaArrow';
-  const kaaba=document.createElement('div');kaaba.textContent='🕋';kaaba.style.cssText='position:absolute;bottom:30px;font-size:24px';compass.append(north,arrow,kaaba);root.appendChild(compass);
-  const degree=document.createElement('div');degree.id='qiblaDegree';degree.style.cssText='text-align:center;font-size:23px;font-weight:800;color:var(--berry);margin:8px';
-  const city=document.createElement('input');city.className='fld';city.placeholder='المدينة — مثال: Amman';city.value='Amman';city.setAttribute('aria-label','المدينة');
-  const country=document.createElement('input');country.className='fld';country.placeholder='الدولة — مثال: Jordan';country.value='Jordan';country.setAttribute('aria-label','الدولة');
-  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0';
-  const status=document.createElement('div');status.className='item';status.id='qiblaStatus';status.style.cssText='text-align:center;line-height:1.9';
-  const locate=chip('📍 تحديث موقعي الحالي',()=>{getQiblaLocation() }),search=chip('حساب القبلة حسب المدينة',getQiblaCity);
-  actions.append(locate,search);
-  const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords){qiblaUI.status.textContent='حددي موقعك الحالي أولاً.';return}const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon);window.location.href=url},1);map.id='qiblaMapBtn';
-  root.append(degree,city,country,actions,status,map);
-  qiblaUI={root,arrow,degree,city,country,status,locate,search,map};
+  const root=document.createElement('div');
+  root.style.cssText='max-width:520px;margin:0 auto;padding:10px 4px;text-align:center';
+  const intro=document.createElement('div');intro.className='item';intro.textContent='حدّدي موقعك مرة واحدة، وسنحسب اتجاه القبلة من مدينتك أينما كنتِ. تبقى النتيجة محفوظة وثابتة على هذا الجهاز.';root.appendChild(intro);
+  const compass=document.createElement('div');compass.style.cssText='width:240px;height:240px;max-width:72vw;max-height:72vw;border:6px solid var(--gold);border-radius:50%;margin:22px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
+  const north=document.createElement('b');north.textContent='شمال';north.style.cssText='position:absolute;top:12px;color:var(--berry);font-size:16px';
+  const arrow=document.createElement('div');arrow.textContent='▲';arrow.style.cssText='font-size:76px;color:var(--berry);transform:rotate(0deg);transition:none';
+  const kaaba=document.createElement('div');kaaba.textContent='🕋';kaaba.style.cssText='position:absolute;bottom:32px;font-size:26px';
+  compass.append(north,arrow,kaaba);root.appendChild(compass);
+  const degree=document.createElement('div');degree.style.cssText='text-align:center;font-size:24px;font-weight:800;color:var(--berry);margin:12px';
+  const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.9';
+  const locate=chip('📍 حدّدي مدينتي',()=>getQiblaLocation(),true);
+  const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords){status.textContent='حدّدي موقعك أولاً.';return}window.location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon)});
+  root.append(degree,locate,status,map);
+  qiblaUI={root,arrow,degree,status,locate,map};
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
-  if(saved.lat!=null&&saved.lon!=null)showQiblaResult(saved.lat,saved.lon,saved.city||'موقعك المحفوظ');
-  else showQiblaResult(31.9539,35.9106,'عمّان، الأردن');
+  if(Number.isFinite(saved.bearing)){
+   qiblaBearing=saved.bearing;qiblaMapCoords=saved.lat!=null&&saved.lon!=null?{lat:saved.lat,lon:saved.lon}:null;
+   showSavedQibla(saved.city||'موقعك المحفوظ',saved.bearing);
+  }else{
+   degree.textContent='بانتظار تحديد موقعك';
+   status.textContent='اضغطي «حدّدي مدينتي» مرة واحدة لحساب القبلة.';
+  }
  }
- body.appendChild(qiblaUI.root);panel.classList.add('on');body.scrollTop=0;try{location.hash='qibla'}catch(e){}
+ body.innerHTML='';body.appendChild(qiblaUI.root);panel.classList.add('on');body.scrollTop=0;
+ try{location.hash='qibla'}catch(e){}
 }
 function bearingToKaaba(lat,lon){const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon),y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
-function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qiblaUI.arrow.style.transform='rotate('+qiblaBearing+'deg)';qiblaUI.degree.textContent='القبلة: '+Math.round(qiblaBearing)+'° من الشمال';qiblaUI.status.textContent='تم حساب اتجاه القبلة حسب '+label+'. السهم ثابت ولا يتأثر بتحريك الهاتف.';qiblaMapCoords={lat,lon};try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,country:'',updatedAt:Date.now()}))}catch(e){}}
+function showSavedQibla(label,bearing){qiblaUI.arrow.style.transform='rotate('+bearing+'deg)';qiblaUI.degree.textContent='اتجاه القبلة: '+Math.round(bearing)+'° من الشمال';qiblaUI.status.textContent='تم حفظ اتجاه القبلة حسب '+label+'. لن يُعاد طلب الموقع أو الحساب تلقائياً.';qiblaUI.locate.disabled=true;qiblaUI.locate.textContent='✓ تم تحديد موقعك وحفظ القبلة'}
+function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qiblaMapCoords={lat,lon};try{localStorage.setItem('birPrayerLocation',JSON.stringify({lat,lon,city:label,bearing:qiblaBearing,updatedAt:Date.now()}))}catch(e){}showSavedQibla(label,qiblaBearing)}
 async function getAppCurrentPosition(){if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){return await window.NativePrayerNotifications.getCurrentPosition()}if(!navigator.geolocation)throw new Error('تحديد الموقع غير مدعوم على هذا الجهاز.');return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}))}
-async function getQiblaLocation(){if(!qiblaUI)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك الحالي…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، ثم اسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.'}finally{qiblaUI.locate.disabled=false}}
-async function getQiblaCity(){const c=qiblaUI.city.value.trim(),co=qiblaUI.country.value.trim();if(!c||!co){qiblaUI.status.textContent='اكتبي المدينة والدولة أولاً.';return}qiblaUI.status.textContent='جارٍ البحث عن موقع المدينة…';try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(c)+'&count=10&language=ar&format=json');if(!r.ok)throw new Error();const rows=(await r.json()).results||[],key=co.toLowerCase(),m=rows.find(x=>(x.country||'').toLowerCase()===key||(key==='jordan'&&x.country_code==='JO')||(key==='الأردن'&&x.country_code==='JO')||(x.country||'').toLowerCase().includes(key))||(rows.length===1?rows[0]:null);if(!m)throw new Error();showQiblaResult(m.latitude,m.longitude,(m.name||c)+(m.country?', '+m.country:''))}catch(e){qiblaUI.status.textContent='لم نعثر على المدينة. جرّبي كتابة اسم المدينة والدولة بالإنجليزية أو حددي موقعك الحالي.'}}
+async function getQiblaLocation(){if(!qiblaUI||qiblaUI.locate.disabled)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك مرة واحدة…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، واسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.';qiblaUI.locate.disabled=false}}
 function prayerCenter(){
  pt.textContent='مواقيت الصلاة 🌙';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='تابعي مواقيت الصلاة في مدينتك حول العالم، وحدّثي موقعك متى شئتِ.';body.appendChild(intro);
- const qiblaButton=chip('🕋 فتح اتجاه القبلة',qiblaCenter,true);body.appendChild(qiblaButton);
+ 
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
  const city=document.createElement('input');city.className='fld';city.placeholder='المدينة — مثال: Amman';city.value=saved.city||'Amman';city.setAttribute('aria-label','المدينة');
  const country=document.createElement('input');country.className='fld';country.placeholder='الدولة — مثال: Jordan';country.value=saved.country||'Jordan';country.setAttribute('aria-label','الدولة');
