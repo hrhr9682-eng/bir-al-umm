@@ -106,6 +106,35 @@ function formatPrayerClock(value){
  hour=hour%12||12;
  return String(hour).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+':'+minute.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])+' '+suffix;
 }
+async function schedulePrayerWindow(todayTimings){
+ if(!window.NativePrayerNotifications||!window.NativePrayerNotifications.isNative())return {scheduled:0};
+ let prefs={};try{prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
+ if(!prefs.enabled)return window.NativePrayerNotifications.scheduleDays([],prefs);
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('birPrayerLocation')||'{}')}catch(e){return {}}})();
+ const days=[],base=new Date();
+ const dateKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const apiDate=d=>String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+ for(let offset=0;offset<7;offset++){
+  const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()+offset);
+  let timings=offset===0?todayTimings:null;
+  if(!timings){
+   let url;
+   if(saved.lat!=null&&saved.lon!=null)url='https://api.aladhan.com/v1/timings/'+apiDate(d)+'?latitude='+encodeURIComponent(saved.lat)+'&longitude='+encodeURIComponent(saved.lon);
+   else{
+    const city=saved.city||'Amman',country=saved.country||'Jordan';
+    const method=(country.toLowerCase()==='jordan'||country==='الأردن')?'&method=23':'';
+    url='https://api.aladhan.com/v1/timingsByCity/'+apiDate(d)+'?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+method;
+   }
+   const response=await fetch(url);
+   if(!response.ok)throw new Error('تعذّر تحميل مواقيت الأيام القادمة.');
+   const data=await response.json();
+   if(data.code!==200||!data.data||!data.data.timings)throw new Error('لم تصل مواقيت الأيام القادمة.');
+   timings=data.data.timings;
+  }
+  days.push({date:dateKey(d),timings});
+ }
+ return window.NativePrayerNotifications.scheduleDays(days,prefs);
+}
 function initHomePrayer(){
  const g=document.getElementById('homeGregorian'),h=document.getElementById('homeHijri'),times=document.getElementById('homePrayerTimes'),place=document.getElementById('homePrayerPlace'),openBtn=document.getElementById('homePrayerOpen');
  try{const now=new Date();g.textContent=new Intl.DateTimeFormat('ar-JO',{day:'numeric',month:'long',year:'numeric'}).format(now);h.textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){g.textContent=new Date().toLocaleDateString('ar');h.textContent='غير متاح على هذا المتصفح'}
@@ -275,7 +304,7 @@ function prayerCenter(){
   const p={enabled:master.checked};prayerChecks.forEach(([k,cb])=>p[k]=cb.checked);
   localStorage.setItem('birPrayerAlerts',JSON.stringify(p));
   if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()&&window.__birCurrentPrayerTimings){
-   window.NativePrayerNotifications.scheduleToday(window.__birCurrentPrayerTimings,p).then(result=>{
+   schedulePrayerWindow(window.__birCurrentPrayerTimings).then(result=>{
     alertStatus.textContent=p.enabled?'تم تجهيز '+result.scheduled+' تنبيهات صلاة على هذا الجهاز.':'تم إيقاف تنبيهات الصلاة.';
    }).catch(error=>{alertStatus.textContent=error.message||'تعذرت جدولة تنبيهات الصلاة.'});
   }
@@ -285,7 +314,7 @@ function prayerCenter(){
    try{
     if(master.checked)await window.NativePrayerNotifications.requestPermission();
     saveAlertPrefs();
-    if(window.__birCurrentPrayerTimings)await window.NativePrayerNotifications.scheduleToday(window.__birCurrentPrayerTimings,{enabled:master.checked,...Object.fromEntries(prayerChecks.map(([k,cb])=>[k,cb.checked]))});
+    if(window.__birCurrentPrayerTimings)await schedulePrayerWindow(window.__birCurrentPrayerTimings);
     alertStatus.textContent=master.checked?'تم تفعيل تنبيهات الصلاة على هذا الجهاز.':'تم إيقاف تنبيهات الصلاة.';
    }catch(error){master.checked=false;saveAlertPrefs();alertStatus.textContent=error.message||'تعذر تفعيل الإشعارات.'}
    return;
@@ -334,7 +363,7 @@ function prayerCenter(){
   try {
    const prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}');
    if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
-    window.NativePrayerNotifications.scheduleToday(timings,prefs).then(result=>{
+    schedulePrayerWindow(timings).then(result=>{
      if(alertStatus)alertStatus.textContent=prefs.enabled?'تم تجهيز '+result.scheduled+' تنبيهات صلاة على هذا الجهاز.':'تنبيهات الصلاة متوقفة.';
     }).catch(error=>{if(alertStatus)alertStatus.textContent=error.message||'تعذرت جدولة تنبيهات الصلاة.'});
    }
