@@ -653,9 +653,31 @@ const AZKAR_EN_MEANINGS={
  'أعوذ بكلمات الله التامات':'I seek refuge in the perfect words of Allah from the evil of what He has created.',
  'لا إله إلا الله وحده لا شريك له':'There is no god but Allah alone, with no partner. To Him belong the dominion and all praise, and He has power over all things.',
  'أستغفر الله وأتوب إليه':'I seek forgiveness from Allah and repent to Him.',
- 'الصلاة على النبي ﷺ':'O Allah, send Your blessings, peace, and grace upon our Prophet Muhammad.'
+ 'الصلاة على النبي ﷺ':'O Allah, send Your blessings, peace, and grace upon our Prophet Muhammad.',
+ 'آية الكرسي':'Allah—there is no deity except Him, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and the earth. No one can intercede with Him except by His permission. He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most عظیم.',
+ 'سورة الإخلاص':'Say: He is Allah, the One; Allah, the Eternal Refuge. He neither begets nor is born, and there is none comparable to Him.',
+ 'سورة الفلق':'Say: I seek refuge in the Lord of daybreak, from the evil of what He created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.',
+ 'سورة الناس':'Say: I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the whisperer who withdraws, who whispers into the hearts of mankind, from among jinn and mankind.',
+ 'أصبحنا وأصبح الملك لله':'We have entered the morning, and all dominion belongs to Allah. All praise is for Allah. There is no god but Allah alone, without partner. To Him belong dominion and praise, and He has power over all things. My Lord, I ask You for the good of this day and what follows it, and seek refuge in You from its evil and what follows it. I seek refuge in You from laziness, the trials of old age, and punishment in the Fire and the grave.',
+ 'أمسينا وأمسى الملك لله':'We have entered the evening, and all dominion belongs to Allah. All praise is for Allah. There is no god but Allah alone, without partner. To Him belong dominion and praise, and He has power over all things. My Lord, I ask You for the good of this night and what follows it, and seek refuge in You from its evil and what follows it. I seek refuge in You from laziness, the trials of old age, and punishment in the Fire and the grave.',
+ 'سيد الاستغفار':'O Allah, You are my Lord; there is no god but You. You created me and I am Your servant. I uphold Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and confess my sins, so forgive me, for none forgives sins except You.',
+ 'اللهم ما أصبح بي من نعمة':'O Allah, whatever blessing I or any of Your creation have received this morning is from You alone, without partner. To You belongs all praise and thanks.',
+ 'اللهم ما أمسى بي من نعمة':'O Allah, whatever blessing I or any of Your creation have received this evening is from You alone, without partner. To You belongs all praise and thanks.',
+ 'اللهم إني أسألك العفو والعافية':'O Allah, I ask You for pardon and well-being in this world and the Hereafter. Grant me well-being in my faith, my worldly life, my family, and my wealth. Conceal my faults, calm my fears, and protect me from every direction.',
+ 'اللهم إني أسألك علماً نافعاً':'O Allah, I ask You for beneficial knowledge, wholesome provision, and deeds that are accepted.',
+ 'اللهم إني أعوذ بك من الهم والحزن':'O Allah, I seek refuge in You from worry and grief, weakness and laziness, cowardice and miserliness, the burden of debt, and being overpowered by others.',
+ 'اللهم عافني في بدني':'O Allah, grant health to my body, my hearing, and my sight. There is no god but You. I seek refuge in You from disbelief, poverty, and the punishment of the grave.',
+ 'حسبي الله لا إله إلا هو':'Allah is sufficient for me. There is no god but Him. In Him I place my trust, and He is the Lord of the عظیم Throne.',
+ 'أستغفر الله العظيم':'I seek forgiveness from Allah the عظیم; there is no god but Him, the Ever-Living, the Sustainer, and I repent to Him.',
+ 'اللهم إنا نعوذ بك أن نشرك بك':'O Allah, we seek refuge in You from knowingly associating anything with You, and we ask Your forgiveness for what we do unknowingly.',
+ 'يا رب لك الحمد':'My Lord, all praise is Yours, as befits the majesty of Your Face and the greatness of Your authority.',
+ 'أصبحنا على فطرة الإسلام':'We have entered the morning upon the natural faith of Islam, the word of sincerity, the religion of our Prophet Muhammad, and the way of our father Abraham, upright and devoted to Allah, not among the polytheists.',
+ 'أمسينا على فطرة الإسلام':'We have entered the evening upon the natural faith of Islam, the word of sincerity, the religion of our Prophet Muhammad, and the way of our father Abraham, upright and devoted to Allah, not among the polytheists.',
+ 'سبحان الله عدد خلقه':'Glory and praise be to Allah, as numerous as His creation, as pleasing to Him, as weighty as His Throne, and as endless as the words of His praise.',
+ 'آخر آيتين من سورة البقرة':'The Messenger believes in what was revealed to him from his Lord, and so do the believers. They all believe in Allah, His angels, His books, and His messengers. They say: We hear and obey; grant us Your forgiveness, our Lord, and to You is the final return. Allah does not burden a soul beyond its capacity. It will have the good it earns and bear the consequence of the evil it earns. Our Lord, do not hold us accountable if we forget or make a mistake. Do not place upon us a burden like that placed upon those before us. Do not burden us beyond what we can bear. Pardon us, forgive us, and have mercy on us. You are our Protector, so help us against the disbelieving people.'
 };
 const AZKAR_EN_MEANING_LABEL='Meaning in English';
+function getAzkarMeaningVisibility(){try{return localStorage.getItem(APP_LANG_KEY)==='en'}catch(e){return false}}
 const AZKAR=[{title:'أذكار الصباح',items:window.AZKAR_MORNING},{title:'أذكار المساء',items:window.AZKAR_EVENING}];
 const FAITH_DUAS=[
 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا.',
@@ -800,6 +822,7 @@ function faithCenter(){
    if(englishMeaning){
     meaning=document.createElement('div');
     meaning.style.cssText='margin:12px 0 6px;padding:10px 12px;border-inline-start:3px solid var(--gold);border-radius:10px;background:rgba(217,164,65,.10);direction:ltr;text-align:left;line-height:1.7';
+    meaning.hidden=!getAzkarMeaningVisibility();
     const meaningLabel=document.createElement('small');meaningLabel.textContent=AZKAR_EN_MEANING_LABEL;meaningLabel.style.cssText='display:block;color:var(--berry);font-weight:800;margin-bottom:4px';
     const meaningText=document.createElement('span');meaningText.textContent=englishMeaning;
     meaning.append(meaningLabel,meaningText);
