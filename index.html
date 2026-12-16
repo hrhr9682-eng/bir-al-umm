@@ -871,6 +871,28 @@ function applyAppLanguage(){
  document.querySelectorAll('[aria-label],[title]').forEach(el=>['aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(dict[v])el.setAttribute(a,dict[v])}));
  document.title=en?'Birr, Dhikr & Ghazah':'برّ وذِكر وغرزة';
 }
+const appLanguageObserver=new MutationObserver(records=>{
+ if(appLanguageObserver.busy)return;
+ appLanguageObserver.busy=true;
+ try{
+  const lang=document.documentElement.lang||'ar',en=lang==='en';
+  const dict=en?APP_TRANSLATIONS:Object.fromEntries(Object.entries(APP_TRANSLATIONS).map(([a,b])=>[b,a]));
+  records.forEach(record=>{
+   if(record.type==='characterData'){
+    const n=record.target,p=n.parentElement;
+    if(!p||p.closest('.quran-arabic,[data-no-translate]'))return;
+    const raw=n.nodeValue.trim();if(dict[raw])n.nodeValue=n.nodeValue.replace(raw,dict[raw]);
+   }else record.addedNodes.forEach(node=>{
+    if(node.nodeType===Node.TEXT_NODE){const raw=node.nodeValue.trim();if(dict[raw])node.nodeValue=node.nodeValue.replace(raw,dict[raw])}
+    else if(node.nodeType===Node.ELEMENT_NODE){
+     const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);
+     list.forEach(n=>{if(n.parentElement?.closest('.quran-arabic,[data-no-translate]'))return;const raw=n.nodeValue.trim();if(dict[raw])n.nodeValue=n.nodeValue.replace(raw,dict[raw])});
+    }
+   });
+  });
+ }finally{appLanguageObserver.busy=false}
+});
+appLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 function chooseAppLanguage(){
  const current=(()=>{try{return localStorage.getItem(APP_LANG_KEY)||'ar'}catch(e){return'ar'}})();
  const next=current==='ar'?'en':'ar';
