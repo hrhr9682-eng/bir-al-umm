@@ -971,6 +971,8 @@ const appLanguageObserver=new MutationObserver(records=>{
     else if(node.nodeType===Node.ELEMENT_NODE){
      const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);
      list.forEach(n=>{if(n.parentElement?.closest('.quran-arabic,[data-no-translate]'))return;const raw=n.nodeValue.trim();if(dict[raw])n.nodeValue=n.nodeValue.replace(raw,dict[raw])});
+     const elements=[node,...node.querySelectorAll('[placeholder],[aria-label],[title],[alt]')];
+     elements.forEach(el=>['placeholder','aria-label','title','alt'].forEach(a=>{const v=el.getAttribute(a);if(v&&dict[v])el.setAttribute(a,dict[v])}));
     }
    });
   });
