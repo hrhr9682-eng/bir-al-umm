@@ -44,11 +44,12 @@ jobs:
       - name: Prepare isolated local web assets
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest OneSignalSDKWorker.js adhkar-morning.js adhkar-evening.js icon-192.png icon-512.png www/
+          cp index.html manifest.webmanifest OneSignalSDKWorker.js adhkar-morning.js adhkar-evening.js quran-uthmani.txt icon-192.png icon-512.png www/
           test -s www/index.html
           test -s www/manifest.webmanifest
           test -s www/adhkar-morning.js
           test -s www/adhkar-evening.js
+          test -s www/quran-uthmani.txt
           test -s www/OneSignalSDKWorker.js
           test -s www/icon-192.png
           test -s www/icon-512.png
