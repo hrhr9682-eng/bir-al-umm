@@ -843,12 +843,48 @@ function legalInfo(){
  const note=document.createElement('p');note.className='note';note.textContent='هذه الصفحة للتوثيق والإسناد وليست بديلاً عن مراجعة شروط كل مادة قبل النشر التجاري.';body.appendChild(note);
  panel.classList.add('on');body.scrollTop=0;
 }
+const APP_LANG_KEY='birAppLanguage';
+const APP_TRANSLATIONS={
+'برّ الوالدين':'Kindness to Parents','الذِكر':'Remembrance','ذِكر':'Remembrance','غرزة':'Ghazah Crafts',
+'القرآن الكريم والأذكار':'The Holy Quran & Adhkar','القرآن الكريم':'The Holy Quran','المصحف المكتوب':'Written Quran',
+'الإعدادات':'Settings','مشاركة':'Share','إغلاق':'Close','قسم برّ الوالدين':'Kindness to Parents','قسم الذِكر':'Remembrance Section','قسم غرزة':'Ghazah Crafts',
+'رسائل للوالدين':'Messages for Parents','مواقف مؤثرة':'Moving Stories','أدعية للوالدين':'Prayers for Parents','أفكار للبرّ':'Ways to Show Kindness','هدايا وتوزيعات':'Gifts & Favors','براويز مميزة':'Special Frames',
+'المسبحة الإلكترونية':'Digital Tasbeeh','مواقيت الصلاة':'Prayer Times','اتجاه القبلة':'Qibla Direction','القرآن والأذكار':'Quran & Adhkar',
+'الوالدان… حكاية عمر وحب لا ينتهي':'Parents… A Lifetime of Love','بطاقات ورسائل وهدايا للوالدين بدقيقة':'Cards, messages & gifts for parents','لأن الوالدين يستحقان كل الحب والاهتمام':'Because parents deserve all our love','خيرٌ للروح، وذِكرٌ للقلب، وإبداعٌ باليدين':'Good for the soul, remembrance for the heart, creativity by hand','دلّي غيرك على الخير':'Share the goodness',
+'القرآن الكريم والأذكار':'The Holy Quran & Adhkar','اختاري السورة':'Choose a Surah','اختاري القارئ':'Choose a Reciter',
+'المصحف المكتوب':'Written Quran','قراءة القرآن الكريم من نصّ Tanzil العثماني، مع حفظ موضع التوقف.':'Read the Quran from the Tanzil Uthmani text and save your place.',
+'اختيار السورة':'Choose Surah','اختيار الآية':'Choose Ayah','الوضع الليلي':'Night Mode','الوضع النهاري':'Day Mode','آخر موضع قراءة':'Resume Reading','تحميل المصحف المكتوب':'Load Written Quran','تحميل نص المصحف':'Loading Quran text…','تكبير الخط ＋':'Increase text size ＋','تصغير الخط −':'Decrease text size −',
+'المصادر وحقوق النشر':'Sources & Copyright','حول التطبيق وخصوصية البيانات':'About & Privacy','معلومات التطبيق':'App Information','حجم الخط':'Text Size',
+'التنبيهات الصوتية لمواقيت الصلاة':'Prayer Notification Sounds','تفعيل تنبيهات الصلاة':'Enable prayer notifications','صوت عند الضغط على المسبحة والأذكار':'Tap sound for Tasbeeh and Adhkar',
+'مشاركة التطبيق':'Share App','مرة واحدة':'Once','إعادة ضبط':'Reset','إيقاف الصوت':'Stop Audio',
+'أذكار الصباح':'Morning Adhkar','أذكار المساء':'Evening Adhkar','أدعية للوالدين':'Prayers for Parents'
+};
+function applyAppLanguage(){
+ let lang='ar';try{lang=localStorage.getItem(APP_LANG_KEY)||'ar'}catch(e){}
+ const en=lang==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
+ document.body.style.direction=en?'ltr':'rtl';document.body.style.fontFamily=en?'Arial, sans-serif':"'Tajawal',Tahoma,sans-serif";
+ const reverse={};Object.keys(APP_TRANSLATIONS).forEach(k=>reverse[APP_TRANSLATIONS[k]]=k);
+ const dict=en?APP_TRANSLATIONS:reverse;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{const p=n.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName)||p.closest('.quran-arabic,[data-no-translate]'))return;const raw=n.nodeValue.trim();if(dict[raw])n.nodeValue=n.nodeValue.replace(raw,dict[raw])});
+ document.querySelectorAll('[aria-label],[title]').forEach(el=>['aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(dict[v])el.setAttribute(a,dict[v])}));
+ document.title=en?'Birr, Dhikr & Ghazah':'برّ وذِكر وغرزة';
+}
+function chooseAppLanguage(){
+ const current=(()=>{try{return localStorage.getItem(APP_LANG_KEY)||'ar'}catch(e){return'ar'}})();
+ const next=current==='ar'?'en':'ar';
+ try{localStorage.setItem(APP_LANG_KEY,next)}catch(e){}
+ applyAppLanguage();
+ toast(next==='en'?'English interface selected':'تم اختيار الواجهة العربية');
+ settings();
+}
 function settings(){
  pt.textContent='الإعدادات';body.innerHTML='';
  const mk=(t,f)=>{const b=document.createElement('button');b.className='next';b.style.cssText='width:100%;margin:0 auto 12px';b.textContent=t;b.type='button';b.addEventListener('click',f);body.appendChild(b);return b};
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:20px 0 10px';body.appendChild(h)};
  const line=(label,checked,onChange)=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:700';const s=document.createElement('span');s.textContent=label;const i=document.createElement('input');i.type='checkbox';i.checked=!!checked;i.style.cssText='width:22px;height:22px;accent-color:var(--berry)';i.addEventListener('change',()=>onChange(i.checked));l.append(s,i);body.appendChild(l);return i};
- nameFld();heading('حجم الخط');mk('تكبير الخط ＋',()=>size(1));mk('تصغير الخط −',()=>size(-1));
+ nameFld();heading('لغة التطبيق / App Language');mk('🌐 '+(localStorage.getItem(APP_LANG_KEY)==='en'?'Switch to العربية':'Switch to English'),chooseAppLanguage);heading('حجم الخط');mk('تكبير الخط ＋',()=>size(1));mk('تصغير الخط −',()=>size(-1));
  heading('التنبيهات الصوتية لمواقيت الصلاة');
  let prefs={};try{prefs=JSON.parse(localStorage.getItem('birPrayerAlerts')||'{}')}catch(e){}
  prefs={sound:true,Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true,...prefs};
@@ -858,6 +894,7 @@ function settings(){
  heading('معلومات التطبيق');mk('مشاركة التطبيق',share);mk('المصادر وحقوق النشر',legalInfo);mk('حول التطبيق وخصوصية البيانات',()=>toast('عداداتك ورسائلك محفوظة على هذا الجهاز حالياً.'));
  panel.classList.add('on');body.scrollTop=0;
 }
+applyAppLanguage();
 document.getElementById('heartMsgBtn').onclick=heartMessage;
 document.getElementById('shareBtn').onclick=share;document.getElementById('cardBtn').onclick=cards;document.getElementById('chBtn').onclick=challenge;
 const TASKS=['اتصل بأمك أو أبيك اليوم واطمئن عليهما','قبّل رأس أمك وأبيك أو يد أحدهما','اكتب لوالديك رسالة شكر قصيرة','حضّر لهما وجبتهما المفضلة','استمع لحكاية من ذكرياتهما دون مقاطعة','ساعدهما في مهمة منزلية قبل أن يطلبا','ادعُ لهما بالصحة والعافية بعد كل صلاة','اجلس معهما عشر دقائق بدون جوال','أحضر لهما وردة أو شيئاً يفرحهما','اسألهما عن أمنية وحاول تحقيقها','اشكرهما أمام العائلة','التقط معهما صورة جميلة واحتفظ بها','اعتذر لهما عن أي موقف أزعجهما','حضّر لهما كوب شاي أو قهوة بيدك','خذهما في نزهة قصيرة إلى مكان يحبانه','اكتب أجمل ما تعلمته من والديك','اتصل بهما فيديو إذا كنت بعيداً','رتّب لهما شيئاً كان يتعبهما','اقرأ لهما آيات من القرآن أو استمع معهما','اسمع نصيحتهما وقل لهما شكراً','تصدّق بنية برّ والديك','شاركهما ضحكة أو ذكرى جميلة','اسألهما عن أجمل يوم في حياتهما','نادِ كل واحد منهما بأحب الألقاب إلى قلبه','تعلّم منهما وصفة أو مهارة','اجلس بقربهما وامنحهما وقتك','اشكرهما على تضحية قدّماها لك','تفقّد صحتهما واحتياجاتهما','ادعُ لوالديك دعاءً من قلبك','قل لهما: أحبكما يا أمي وأبي بصوت مسموع'];
