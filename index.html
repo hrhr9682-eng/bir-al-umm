@@ -796,8 +796,9 @@ function faithCenter(){
    const details=document.createElement('div');details.hidden=true;details.style.cssText='padding:10px 5px 4px';
    const p=document.createElement('p');p.textContent=txt;p.style.cssText='margin:8px 0;line-height:2';
    const englishMeaning=AZKAR_EN_MEANINGS[name];
+   let meaning=null;
    if(englishMeaning){
-    const meaning=document.createElement('div');
+    meaning=document.createElement('div');
     meaning.style.cssText='margin:12px 0 6px;padding:10px 12px;border-inline-start:3px solid var(--gold);border-radius:10px;background:rgba(217,164,65,.10);direction:ltr;text-align:left;line-height:1.7';
     const meaningLabel=document.createElement('small');meaningLabel.textContent=AZKAR_EN_MEANING_LABEL;meaningLabel.style.cssText='display:block;color:var(--berry);font-weight:800;margin-bottom:4px';
     const meaningText=document.createElement('span');meaningText.textContent=englishMeaning;
