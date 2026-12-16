@@ -725,6 +725,7 @@ function faithCenter(){
  body.appendChild(reciterSel);
  const audio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
  const QURAN_READER_KEY='birQuranLastAyah';
+ const QURAN_NIGHT_KEY='birQuranNightMode';
  const reader=document.createElement('section');reader.className='item';reader.style.cssText='margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:18px';
  const readerTitle=document.createElement('h3');readerTitle.textContent='المصحف المكتوب';readerTitle.style.cssText='text-align:center;color:var(--berry);margin:4px 0 12px';
  const readerIntro=document.createElement('p');readerIntro.textContent='قراءة القرآن الكريم من نصّ Tanzil العثماني، مع حفظ موضع التوقف.';readerIntro.style.cssText='text-align:center;line-height:1.8;margin:0 0 12px';
@@ -742,6 +743,7 @@ function faithCenter(){
  controls.append(surahPick,ayahPick,nightBtn,smaller,larger,resume);
  reader.append(readerTitle,readerIntro,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
  let quranRows=null,nightMode=false,fontSize=25;
+ try{nightMode=localStorage.getItem(QURAN_NIGHT_KEY)==='on'}catch(e){}
  let savedAyah={surah:1,ayah:1};try{savedAyah=JSON.parse(localStorage.getItem(QURAN_READER_KEY))||savedAyah}catch(e){}
  const quranUrl='https://tanzil.net/pub/download/index.php';
  function setReaderTheme(){ayahArea.style.background=nightMode?'#171522':'#fffaf1';ayahArea.style.color=nightMode?'#f5e8d0':'#33251d';nightBtn.textContent=nightMode?'الوضع النهاري':'الوضع الليلي';ayahArea.style.fontSize=fontSize+'px'}
@@ -752,8 +754,8 @@ function faithCenter(){
   const current=rows.find(x=>x.ayah===an);
   if(!current){ayahArea.textContent='تعذّر عرض الآية المحددة.';return}
   const frag=document.createDocumentFragment();
-  rows.forEach(x=>{const span=document.createElement('span');span.textContent=x.text+' ';span.style.cursor='pointer';span.style.borderRadius='8px';if(x.ayah===an){span.style.background=nightMode?'#51405f':'#f7e3a8';span.style.padding='2px 4px'}span.title='اضغطي لحفظ موضع القراءة';span.addEventListener('click',()=>{ayahPick.value=String(x.ayah);rememberAyah(sn,x.ayah);renderAyah();readerStatus.textContent='تم حفظ موضع القراءة: سورة '+SURAHS[sn-1]+'، الآية '+x.ayah});frag.appendChild(span);const mark=document.createElement('span');mark.textContent=' ۝'+x.ayah+' ';mark.style.cssText='font-size:.72em;color:var(--berry);white-space:nowrap';frag.appendChild(mark)});
-  ayahArea.replaceChildren(frag);rememberAyah(sn,an);setReaderTheme();
+  rows.forEach(x=>{const span=document.createElement('span');span.id='quran-ayah-'+x.surah+'-'+x.ayah;span.textContent=x.text+' ';span.style.cursor='pointer';span.style.borderRadius='8px';if(x.ayah===an){span.style.background=nightMode?'#51405f':'#f7e3a8';span.style.padding='2px 4px'}span.title='اضغطي لحفظ موضع القراءة';span.addEventListener('click',()=>{ayahPick.value=String(x.ayah);rememberAyah(sn,x.ayah);renderAyah();readerStatus.textContent='تم حفظ موضع القراءة: سورة '+SURAHS[sn-1]+'، الآية '+x.ayah});frag.appendChild(span);const mark=document.createElement('span');mark.textContent=' ۝'+x.ayah+' ';mark.style.cssText='font-size:.72em;color:var(--berry);white-space:nowrap';frag.appendChild(mark)});
+  ayahArea.replaceChildren(frag);rememberAyah(sn,an);setReaderTheme();const selectedVerse=document.getElementById('quran-ayah-'+sn+'-'+an);if(selectedVerse)selectedVerse.scrollIntoView({behavior:'smooth',block:'center'});
  }
  function updateAyahOptions(){
   const sn=Number(surahPick.value),rows=quranRows.filter(x=>x.surah===sn);ayahPick.replaceChildren();
@@ -778,7 +780,7 @@ function faithCenter(){
  loadBtn.addEventListener('click',loadQuranText);
  surahPick.addEventListener('change',()=>{if(!quranRows)return;updateAyahOptions();renderAyah()});
  ayahPick.addEventListener('change',renderAyah);
- nightBtn.addEventListener('click',()=>{nightMode=!nightMode;setReaderTheme();if(quranRows)renderAyah()});
+ nightBtn.addEventListener('click',()=>{nightMode=!nightMode;try{localStorage.setItem(QURAN_NIGHT_KEY,nightMode?'on':'off')}catch(e){}setReaderTheme();if(quranRows)renderAyah()});
  smaller.addEventListener('click',()=>{fontSize=Math.max(19,fontSize-2);setReaderTheme()});
  larger.addEventListener('click',()=>{fontSize=Math.min(36,fontSize+2);setReaderTheme()});
  resume.addEventListener('click',()=>{if(!quranRows){loadQuranText().then(()=>{});return}surahPick.value=String(savedAyah.surah||1);updateAyahOptions();ayahPick.value=String(savedAyah.ayah||1);renderAyah();readerStatus.textContent='عدنا إلى آخر موضع قراءة محفوظ.'});
