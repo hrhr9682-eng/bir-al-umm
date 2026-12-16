@@ -782,7 +782,7 @@ function faithCenter(){
  }
  async function loadQuranText(){
   if(quranRows){readerStatus.textContent='المصحف جاهز للقراءة.';return}
-  loadBtn.disabled=true;loadBtn.textContent='جارٍ تحميل نص المصحف…';readerStatus.textContent='يتم جلب النص مباشرة من مصدر Tanzil الرسمي. يحتاج الاتصال بالإنترنت.';
+  loadBtn.disabled=true;loadBtn.textContent='جارٍ تحميل نص المصحف…';readerStatus.textContent='يتم فتح نص المصحف المحفوظ داخل التطبيق، ولا يحتاج إلى اتصال بالإنترنت.';
   try{
    const response=await fetch(quranUrl,{cache:'no-store'});
    if(!response.ok)throw new Error('HTTP '+response.status);
