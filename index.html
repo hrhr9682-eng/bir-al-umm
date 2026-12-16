@@ -380,7 +380,7 @@ function qiblaCenter(){
  if(!qiblaUI){
   const root=document.createElement('div');
   root.style.cssText='max-width:520px;margin:0 auto;padding:10px 4px;text-align:center';
-  const intro=document.createElement('div');intro.className='item';intro.textContent='حدّدي موقعك مرة واحدة، وسنحسب اتجاه القبلة من مدينتك أينما كنتِ. تبقى النتيجة محفوظة وثابتة على هذا الجهاز.';root.appendChild(intro);
+  const intro=document.createElement('div');intro.className='item';intro.textContent='حدّدي موقعك الحالي لحساب اتجاه القبلة. إذا انتقلتِ إلى مدينة أخرى، اضغطي زر تحديد الموقع الحالي مرة ثانية لتحديث الاتجاه.';root.appendChild(intro);
   const compass=document.createElement('div');compass.style.cssText='width:240px;height:240px;max-width:72vw;max-height:72vw;border:6px solid var(--gold);border-radius:50%;margin:22px auto;background:radial-gradient(circle,var(--card),#f8e4e8);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(90,6,48,.16)';
   const north=document.createElement('b');north.textContent='شمال';north.style.cssText='position:absolute;top:12px;color:var(--berry);font-size:16px';
   const arrow=document.createElement('div');arrow.textContent='▲';arrow.style.cssText='font-size:76px;color:var(--berry);transform:rotate(0deg);transition:none';
@@ -388,7 +388,7 @@ function qiblaCenter(){
   compass.append(north,arrow,kaaba);root.appendChild(compass);
   const degree=document.createElement('div');degree.style.cssText='text-align:center;font-size:24px;font-weight:800;color:var(--berry);margin:12px';
   const status=document.createElement('div');status.className='item';status.style.cssText='text-align:center;line-height:1.9';
-  const locate=chip('📍 حدّدي مدينتي',()=>getQiblaLocation(),true);
+  const locate=chip('📍 تحديد موقعي الحالي',()=>getQiblaLocation(),true);
   const map=chip('فتح موقعي على خرائط Google 📍',()=>{if(!qiblaMapCoords){status.textContent='حدّدي موقعك أولاً.';return}window.location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qiblaMapCoords.lat+','+qiblaMapCoords.lon)});
   root.append(degree,locate,status,map);
   qiblaUI={root,arrow,degree,status,locate,map};
@@ -398,14 +398,14 @@ function qiblaCenter(){
    showSavedQibla(saved.city||'موقعك المحفوظ',saved.bearing);
   }else{
    degree.textContent='بانتظار تحديد موقعك';
-   status.textContent='اضغطي «حدّدي مدينتي» مرة واحدة لحساب القبلة.';
+   status.textContent='اضغطي «تحديد موقعي الحالي» لحساب اتجاه القبلة.';
   }
  }
  body.innerHTML='';body.appendChild(qiblaUI.root);panel.classList.add('on');body.scrollTop=0;
  try{location.hash='qibla'}catch(e){}
 }
 function bearingToKaaba(lat,lon){const rad=x=>x*Math.PI/180,la1=rad(lat),la2=rad(21.4225),dl=rad(39.8262-lon),y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360}
-function showSavedQibla(label,bearing){qiblaUI.arrow.style.transform='rotate('+bearing+'deg)';qiblaUI.degree.textContent='اتجاه القبلة: '+Math.round(bearing)+'° من الشمال';qiblaUI.status.textContent='تم حفظ اتجاه القبلة حسب '+label+'. لن يُعاد طلب الموقع أو الحساب تلقائياً.';qiblaUI.locate.disabled=true;qiblaUI.locate.textContent='✓ تم تحديد موقعك وحفظ القبلة'}
+function showSavedQibla(label,bearing){qiblaUI.arrow.style.transform='rotate('+bearing+'deg)';qiblaUI.degree.textContent='اتجاه القبلة: '+Math.round(bearing)+'° من الشمال';qiblaUI.status.textContent='تم تحديث اتجاه القبلة حسب '+label+'. عند انتقالك إلى مدينة أخرى اضغطي «تحديد موقعي الحالي» من جديد.';qiblaUI.locate.disabled=false;qiblaUI.locate.textContent='📍 تحديد موقعي الحالي'}
 function showQiblaResult(lat,lon,label){qiblaBearing=bearingToKaaba(lat,lon);qiblaMapCoords={lat,lon};try{localStorage.setItem('birQiblaResult',JSON.stringify({lat,lon,city:label,bearing:qiblaBearing,updatedAt:Date.now()}))}catch(e){}showSavedQibla(label,qiblaBearing)}
 async function getAppCurrentPosition(){if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){return await window.NativePrayerNotifications.getCurrentPosition()}if(!navigator.geolocation)throw new Error('تحديد الموقع غير مدعوم على هذا الجهاز.');return await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}))}
 async function getQiblaLocation(){if(!qiblaUI||qiblaUI.locate.disabled)return;qiblaUI.locate.disabled=true;qiblaUI.status.textContent='جارٍ تحديد موقعك مرة واحدة…';try{const pos=await getAppCurrentPosition();showQiblaResult(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي')}catch(e){qiblaUI.status.textContent=e&&e.code===1?'لم يتم السماح بإذن الموقع. افتحي إعدادات أندرويد ← التطبيقات ← برّ الوالدين ← الأذونات ← الموقع، واسمحي أثناء الاستخدام.':(e&&e.message)||'تعذّر تحديد الموقع. فعّلي GPS وحاولي مجدداً.';qiblaUI.locate.disabled=false}}
