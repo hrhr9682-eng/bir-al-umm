@@ -159,6 +159,7 @@ jobs:
               "android.permission.ACCESS_COARSE_LOCATION",
               "android.permission.ACCESS_FINE_LOCATION",
               "android.permission.POST_NOTIFICATIONS",
+              "android.permission.SCHEDULE_EXACT_ALARM",
           ]
           missing = [p for p in permissions if f'android:name="{p}"' not in content]
           if missing:
