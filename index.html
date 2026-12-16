@@ -751,6 +751,10 @@ function faithCenter(){
  const reader=document.createElement('section');reader.className='item';reader.style.cssText='margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:18px';
  const readerTitle=document.createElement('h3');readerTitle.textContent='المصحف المكتوب';readerTitle.style.cssText='text-align:center;color:var(--berry);margin:4px 0 12px';
  const readerIntro=document.createElement('p');readerIntro.textContent='المصحف العثماني محفوظ داخل التطبيق؛ يمكنك القراءة دون إنترنت مع حفظ موضع التوقف. النص من مشروع Tanzil.';readerIntro.style.cssText='text-align:center;line-height:1.8;margin:0 0 12px';
+ const quranCredit=document.createElement('p');quranCredit.style.cssText='text-align:center;font-size:12px;line-height:1.8;margin:0 0 12px';
+ quranCredit.appendChild(document.createTextNode('نص القرآن: مشروع تنزيل Tanzil — يُعرض دون تغيير وفق شروط الترخيص.'));
+ const quranCreditLink=document.createElement('a');quranCreditLink.href='https://tanzil.net';quranCreditLink.target='_blank';quranCreditLink.rel='noopener noreferrer';quranCreditLink.textContent='tanzil.net';quranCreditLink.style.cssText='display:block;color:var(--berry);text-decoration:underline;font-weight:700';
+ quranCredit.appendChild(quranCreditLink);
  const controls=document.createElement('div');controls.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
  const surahPick=document.createElement('select');surahPick.className='fld';surahPick.setAttribute('aria-label','اختيار السورة');
  SURAHS.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' - '+n;surahPick.appendChild(o)});
@@ -769,7 +773,7 @@ function faithCenter(){
  const readerStatus=document.createElement('p');readerStatus.textContent='اضغطي «فتح المصحف المكتوب» لبدء القراءة دون إنترنت.';readerStatus.style.cssText='font-size:13px;text-align:center;line-height:1.7;margin:10px 0';
  const loadBtn=document.createElement('button');loadBtn.type='button';loadBtn.textContent='فتح المصحف المكتوب';loadBtn.style.cssText='width:100%;border:0;border-radius:14px;padding:12px;background:var(--berry);color:white;font:800 15px Tajawal;margin-top:10px';
  controls.append(surahPick,ayahPick,nightBtn,smaller,larger,resume,pageBookmarkLabel,pageBookmarkInput,savePageBookmark,openPageBookmark);
- reader.append(readerTitle,readerIntro,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
+ reader.append(readerTitle,readerIntro,quranCredit,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
  let quranRows=null,nightMode=false,fontSize=25;
  try{nightMode=localStorage.getItem(QURAN_NIGHT_KEY)==='on'}catch(e){}
  let savedAyah={surah:1,ayah:1};try{savedAyah=JSON.parse(localStorage.getItem(QURAN_READER_KEY))||savedAyah}catch(e){}
