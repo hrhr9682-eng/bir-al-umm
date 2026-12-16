@@ -769,7 +769,7 @@ function faithCenter(){
    if(!response.ok)throw new Error('HTTP '+response.status);
    const raw=await response.text();
    const parsed=[];
-   raw.split(/\\r?\\n/).forEach(line=>{if(!line||line[0]==='#')return;const m=line.match(/^(\\d+)\\|(\\d+)\\|(.+)$/);if(m)parsed.push({surah:Number(m[1]),ayah:Number(m[2]),text:m[3]})});
+   raw.split(/\r?\n/).forEach(line=>{if(!line||line[0]==='#')return;const m=line.match(/^(\d+)\|(\d+)\|(.+)$/);if(m)parsed.push({surah:Number(m[1]),ayah:Number(m[2]),text:m[3]})});
    if(parsed.length!==6236)throw new Error('عدد الآيات المستلمة غير مكتمل: '+parsed.length);
    quranRows=parsed;surahPick.value=String(Math.min(114,Math.max(1,savedAyah.surah||1)));updateAyahOptions();
    ayahPick.value=String(Math.min(Number(ayahPick.options.length),Math.max(1,savedAyah.ayah||1)));
