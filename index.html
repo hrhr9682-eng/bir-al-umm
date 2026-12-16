@@ -988,6 +988,8 @@ function applyAppLanguage(){
  document.title=en?'Birr, Dhikr & Ghazah':'برّ وذِكر وغرزة';
 }
 const appLanguageObserver=new MutationObserver(records=>{
+ // The default Arabic interface is already authored in Arabic; skip expensive subtree scans.
+ if((document.documentElement.lang||'ar')!=='en')return;
  if(appLanguageObserver.busy)return;
  appLanguageObserver.busy=true;
  try{
