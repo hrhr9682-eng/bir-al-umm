@@ -307,14 +307,14 @@ function categoryActions(title,actions){
  actions.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.style.cssText='min-height:54px;font-size:16px';b.textContent=label;b.addEventListener('click',fn);wrap.appendChild(b)});
  body.appendChild(wrap);panel.classList.add('on');body.scrollTop=0;
 }
-document.getElementById('barSectionBtn').addEventListener('click',()=>categoryActions('قسم برّ الوالدين ❤️',[
+document.getElementById('barSectionBtn').addEventListener('click',()=>categoryActions('قسم برّ الوالدين',[
  ['رسائل للوالدين',()=>open('msg')],['مواقف مؤثرة',()=>open('story')],['أدعية للوالدين',()=>open('dua')],['أفكار للبرّ',()=>open('idea')],['هدايا وتوزيعات',()=>open('gift')],['براويز مميزة',()=>open('frame')]
 ]));
-document.getElementById('dhikrSectionBtn').addEventListener('click',()=>categoryActions('قسم الذِكر 🤲',[
+document.getElementById('dhikrSectionBtn').addEventListener('click',()=>categoryActions('قسم الذِكر',[
  ['القرآن والأذكار',()=>document.getElementById('faithBtn').click()],['المسبحة الإلكترونية',()=>tasbeehCenter()],['مواقيت الصلاة',()=>prayerCenter()],['اتجاه القبلة',()=>qiblaCenter()]
 ]));
 document.getElementById('craftSectionBtn').addEventListener('click',()=>{
- pt.textContent='قسم غرزة 🧵';body.innerHTML='';
+ pt.textContent='قسم غرزة';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.innerHTML='<div style="width:104px;height:104px;margin:0 auto 12px;border-radius:28px;background:linear-gradient(145deg,#ffe29a,#ff9b64);display:grid;place-items:center;box-shadow:0 4px 12px rgba(90,6,48,.12)"><svg viewBox="0 0 96 96" role="img" aria-label="إطار تطريز وخيط وإبرة" style="width:88px;height:88px"><circle cx="45" cy="53" r="29" fill="#ffd6a5" stroke="#a85f36" stroke-width="6"/><circle cx="45" cy="53" r="22" fill="#fff8e9" stroke="#e5a15e" stroke-width="2"/><path d="M29 58c9-17 23-17 32 0M29 47c9 17 23 17 32 0" fill="none" stroke="#e94f91" stroke-width="4" stroke-linecap="round"/><path d="m62 25 18-17 7 7-18 18" fill="#f8d46b" stroke="#8f5739" stroke-width="3" stroke-linejoin="round"/><path d="m62 25 8 8" stroke="#8f5739" stroke-width="3"/><path d="M80 15c7 7 8 14 2 20-4 4-9 5-14 4" fill="none" stroke="#168f83" stroke-width="3" stroke-linecap="round"/></svg></div><b>أعمالي وإبداعي</b><p>مساحة خاصة لعرض أعمالي اليدوية من النفاش والتطريز، والبراويز والهدايا والتوزيعات.</p><p>سنعرض هنا صور القطع الحقيقية وتفاصيلها بعد إضافتها.</p>';body.appendChild(intro);
  const note=document.createElement('div');note.className='item';note.textContent='قريباً: صور المنتجات، وصف كل قطعة، السعر عند الحاجة، وطريقة التواصل للطلب.';body.appendChild(note);
  panel.classList.add('on');body.scrollTop=0;
@@ -323,7 +323,7 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
 
 
 function tasbeehCenter(){
- pt.textContent='المسبحة الإلكترونية 📿';body.innerHTML='';
+ pt.textContent='المسبحة الإلكترونية';body.innerHTML='';
  const intro=document.createElement('div');intro.className='item';intro.textContent='اختاري الذكر، واضغطي على الزر الكبير مع كل مرة ترددينه فيها. سيُحفظ عدّ كل ذكر على هذا الجهاز.';body.appendChild(intro);
  const select=document.createElement('select');select.className='fld';select.setAttribute('aria-label','اختاري الذكر');
  ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلّ على محمد','سبحان الله وبحمده','سبحان الله العظيم','سبحان الله وبحمده سبحان الله العظيم','لا حول ولا قوة إلا بالله','حسبي الله ونعم الوكيل','لا إله إلا أنت سبحانك إني كنت من الظالمين','أستغفر الله العظيم وأتوب إليه','رب اغفر لي وتب علي إنك أنت التواب الرحيم','اللهم اغفر لي وارحمني واهدني وعافني وارزقني','يا حي يا قيوم برحمتك أستغيث','اللهم أعني على ذكرك وشكرك وحسن عبادتك','اللهم صلّ وسلم على نبينا محمد','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','اللهم إنك عفو تحب العفو فاعف عني'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o)});
@@ -700,7 +700,7 @@ function faithCenter(){
  const azkarTabs=document.createElement('div');azkarTabs.setAttribute('dir','rtl');azkarTabs.style.cssText='display:block;width:100%;text-align:right;direction:rtl;margin:12px 0;position:sticky;top:0;z-index:2;background:var(--card);padding:8px;border-radius:16px;box-sizing:border-box';
  const azkarArea=document.createElement('div');
  const makeAzkarTab=(label,index)=>{const button=chip(label,()=>{azkarArea.innerHTML='';renderAzkarGroup(index);azkarTabs.querySelectorAll('button').forEach((x,i)=>{x.style.background=i===index?'var(--berry)':'var(--card)';x.style.color=i===index?'white':'var(--berry)'})});button.style.display='inline-block';button.style.width='auto';button.style.direction='rtl';button.style.textAlign='center';button.style.padding='12px 8px';button.style.margin='0';button.style.background=index===0?'var(--berry)':'var(--card)';button.style.color=index===0?'white':'var(--berry)';return button};
- azkarTabs.append(makeAzkarTab('🌅 أذكار الصباح',0),makeAzkarTab('🌙 أذكار المساء',1));body.append(azkarTabs,azkarArea);
+ azkarTabs.append(makeAzkarTab('أذكار الصباح',0),makeAzkarTab('أذكار المساء',1));body.append(azkarTabs,azkarArea);
  function renderAzkarGroup(groupIndex){
   const group=AZKAR[groupIndex];
   const groupHeading=document.createElement('h3');groupHeading.textContent=group.title;groupHeading.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';azkarArea.appendChild(groupHeading);
@@ -709,7 +709,7 @@ function faithCenter(){
    let current=Math.min(target,Math.max(0,Number(azkarCounts[key])||0));
    const c=document.createElement('div');c.className='item';c.style.cssText='padding:10px;margin:9px 0';
    const toggle=document.createElement('button');toggle.type='button';toggle.style.cssText='width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:inherit;text-align:right;padding:5px;cursor:pointer;font:inherit';
-   const icon=document.createElement('span');icon.textContent=['📿','🌙','🤲','✨','📖','💗'][itemIndex%6];icon.style.cssText='width:42px;height:42px;min-width:42px;border-radius:14px;background:rgba(190,70,115,.12);display:grid;place-items:center;font-size:22px';
+   const icon=document.createElement('span');icon.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 18c4-7 10-7 14 0M11 21h10M16 7v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>';icon.style.cssText='width:42px;height:42px;min-width:42px;border-radius:14px;background:linear-gradient(145deg,#ffe1eb,#f6b7cd);color:#a51c58;display:grid;place-items:center;padding:8px;box-shadow:inset 0 1px 3px rgba(255,255,255,.8)';
    const title=document.createElement('b');title.textContent=name;title.style.cssText='flex:1;color:var(--berry)';
    const arrow=document.createElement('span');arrow.textContent='＋';arrow.style.cssText='font-size:20px;color:var(--berry)';
    toggle.append(icon,title,arrow);
