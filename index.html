@@ -643,6 +643,19 @@ document.getElementById('greetingMorningBtn').onclick=()=>greetings('morning');
 document.getElementById('greetingEveningBtn').onclick=()=>greetings('evening');
 
 const SURAHS=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
+const AZKAR_EN_MEANINGS={
+ 'اللهم بك أصبحنا':'O Allah, by You we enter the morning; by You we enter the evening; by You we live and die, and to You is the resurrection.',
+ 'اللهم بك أمسينا':'O Allah, by You we enter the evening and by You we enter the morning; by You we live and die, and to You is our return.',
+ 'رضيت بالله رباً':'I am content with Allah as my Lord, Islam as my religion, and Muhammad (peace be upon him) as my Prophet.',
+ 'سبحان الله وبحمده':'Glory be to Allah and praise be to Him.',
+ 'يا حي يا قيوم':'O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs, and do not leave me to myself even for the blink of an eye.',
+ 'بسم الله الذي لا يضر':'In the name of Allah, with whose name nothing on earth or in heaven can cause harm; He is the All-Hearing, the All-Knowing.',
+ 'أعوذ بكلمات الله التامات':'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+ 'لا إله إلا الله وحده لا شريك له':'There is no god but Allah alone, with no partner. To Him belong the dominion and all praise, and He has power over all things.',
+ 'أستغفر الله وأتوب إليه':'I seek forgiveness from Allah and repent to Him.',
+ 'الصلاة على النبي ﷺ':'O Allah, send Your blessings, peace, and grace upon our Prophet Muhammad.'
+};
+const AZKAR_EN_MEANING_LABEL='Meaning in English';
 const AZKAR=[{title:'أذكار الصباح',items:window.AZKAR_MORNING},{title:'أذكار المساء',items:window.AZKAR_EVENING}];
 const FAITH_DUAS=[
 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا.',
@@ -782,6 +795,14 @@ function faithCenter(){
    toggle.append(icon,title,arrow);
    const details=document.createElement('div');details.hidden=true;details.style.cssText='padding:10px 5px 4px';
    const p=document.createElement('p');p.textContent=txt;p.style.cssText='margin:8px 0;line-height:2';
+   const englishMeaning=AZKAR_EN_MEANINGS[name];
+   if(englishMeaning){
+    const meaning=document.createElement('div');
+    meaning.style.cssText='margin:12px 0 6px;padding:10px 12px;border-inline-start:3px solid var(--gold);border-radius:10px;background:rgba(217,164,65,.10);direction:ltr;text-align:left;line-height:1.7';
+    const meaningLabel=document.createElement('small');meaningLabel.textContent=AZKAR_EN_MEANING_LABEL;meaningLabel.style.cssText='display:block;color:var(--berry);font-weight:800;margin-bottom:4px';
+    const meaningText=document.createElement('span');meaningText.textContent=englishMeaning;
+    meaning.append(meaningLabel,meaningText);
+   }
    const small=document.createElement('small');small.textContent=target===1?'مرة واحدة':'عدد المرات: '+target;small.style.cssText='display:inline-block;color:var(--berry);font-weight:800;background:rgba(190,70,115,.10);padding:6px 10px;border-radius:12px';
    const counter=document.createElement('div');counter.style.cssText='display:flex;flex-direction:row-reverse !important;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px';
    const value=document.createElement('strong');value.style.cssText='min-width:76px;padding:9px 12px;border-radius:14px;background:rgba(190,70,115,.12);color:var(--berry);font-size:20px';
@@ -792,7 +813,7 @@ function faithCenter(){
    const reset=makeCounterButton('إعادة ضبط','border:1px solid var(--gold);border-radius:16px;padding:8px 12px;background:var(--card);color:var(--berry);font:700 14px Tajawal;cursor:pointer',()=>{current=0;azkarCounts[key]=0;saveAzkarCounts();updateCounter()});
    function updateCounter(){value.textContent=target===1?(current?'تم الذكر':'لم يتم بعد'):current+' / '+target;minus.hidden=target===1;reset.hidden=target===1;status.textContent=current>=target?'✓ اكتمل الذكر، تقبّل الله منكِ':(target===1?'بعد قراءة الذكر، اضغطي «تم الذكر» لتسجيله':'بعد تكرار الذكر، اضغطي «كرّرتُ الذكر» لتسجيله');plus.disabled=current>=target;plus.style.opacity=plus.disabled?'.55':'1'}
    counter.append(minus,value,plus,reset,status);updateCounter();
-   details.append(p,small,counter);
+   details.append(p);if(meaning)details.append(meaning);details.append(small,counter);
    toggle.addEventListener('click',()=>{details.hidden=!details.hidden;arrow.textContent=details.hidden?'＋':'−'});
    c.append(toggle,details);azkarArea.appendChild(c);
   });
