@@ -692,7 +692,7 @@ function faithCenter(){
  reader.append(readerTitle,readerIntro,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
  let quranRows=null,nightMode=false,fontSize=25;
  let savedAyah={surah:1,ayah:1};try{savedAyah=JSON.parse(localStorage.getItem(QURAN_READER_KEY))||savedAyah}catch(e){}
- const quranUrl='https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true&marks=true&sajdah=true&tatweel=true';
+ const quranUrl='https://tanzil.net/pub/download/index.php';
  function setReaderTheme(){ayahArea.style.background=nightMode?'#171522':'#fffaf1';ayahArea.style.color=nightMode?'#f5e8d0':'#33251d';nightBtn.textContent=nightMode?'الوضع النهاري':'الوضع الليلي';ayahArea.style.fontSize=fontSize+'px'}
  function rememberAyah(surah,ayah){savedAyah={surah:Number(surah),ayah:Number(ayah)};try{localStorage.setItem(QURAN_READER_KEY,JSON.stringify(savedAyah))}catch(e){}}
  function renderAyah(){
@@ -712,7 +712,7 @@ function faithCenter(){
   if(quranRows){readerStatus.textContent='المصحف جاهز للقراءة.';return}
   loadBtn.disabled=true;loadBtn.textContent='جارٍ تحميل نص المصحف…';readerStatus.textContent='يتم جلب النص مباشرة من مصدر Tanzil الرسمي. يحتاج الاتصال بالإنترنت.';
   try{
-   const response=await fetch(quranUrl,{method:'GET',mode:'cors',cache:'no-cache'});
+   const response=await fetch(quranUrl,{method:'POST',mode:'cors',cache:'no-cache',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({quranType:'uthmani',outType:'txt-2',agree:'true',marks:'true',sajdah:'true',tatweel:'true'}).toString()});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const raw=await response.text();
    const parsed=[];
