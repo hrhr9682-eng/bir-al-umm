@@ -770,6 +770,19 @@ async function refreshPrayerNotifications(prefs){
   }
  }catch(e){toast(e.message||'تعذّر إعداد التنبيهات')}
 }
+function legalInfo(){
+ pt.textContent='المصادر وحقوق النشر';body.innerHTML='';
+ const card=(title,copy)=>{const d=document.createElement('section');d.className='item';d.style.cssText='text-align:right;font-size:15px;padding:16px;margin-bottom:12px';const h=document.createElement('h3');h.textContent=title;h.style.cssText='margin:0 0 8px;color:var(--berry);font-size:18px';const p=document.createElement('p');p.textContent=copy;p.style.cssText='margin:0;line-height:1.9';d.append(h,p);body.appendChild(d);return d};
+ const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;a.style.cssText='display:block;text-align:center;margin:8px auto;padding:10px 14px;border:1px solid var(--gold);border-radius:14px;background:var(--card);color:var(--berry);font-weight:800;text-decoration:none';body.appendChild(a)};
+ card('نص القرآن الكريم — مصدر قيد الاعتماد','الخطة هي استخدام نص Tanzil العثماني حرفياً دون أي تعديل، بعد تثبيت النسخة وإدراج إشعار الترخيص كاملاً داخل ملفات النص وصفحة المصادر. لم يُدرج المصحف المكتوب في هذه النسخة بعد.');
+ link('قراءة ترخيص Tanzil الرسمي','https://tanzil.net/docs/Text_License');
+ card('ترجمة معاني القرآن — QuranEnc','يمكن إعادة نشر الترجمات وفق شروط الموسوعة: عدم تعديل النص أو الزيادة أو الحذف، وذكر الناشر والمصدر ورقم الإصدار، والحفاظ على بيانات التوثيق، ومتابعة التحديثات، وعدم عرض إعلانات غير مناسبة بجوار الترجمة. سنختار ترجمة محددة ونسجل إصدارها قبل إضافتها.');
+ link('شروط إعادة نشر الترجمات من QuranEnc','https://quranenc.com/en/home/api/terms');
+ card('التلاوات والخطوط والصور','حقوق كل تسجيل صوتي وخط وصورة تُراجع بشكل مستقل؛ وجود الملف على الإنترنت لا يعني السماح بإعادة نشره أو استخدامه تجارياً. لن نضيف مادة غير واضحة الترخيص.');
+ card('حقوق التطبيق','© 2026 حسناء عبدالرحمن حاج قدور. حقوق تصميم التطبيق ومحتواه الأصلي محفوظة لصاحبته، مع احترام تراخيص ومصادر المواد الخارجية المذكورة هنا.');
+ const note=document.createElement('p');note.className='note';note.textContent='هذه الصفحة للتوثيق والإسناد وليست بديلاً عن مراجعة شروط كل مادة قبل النشر التجاري.';body.appendChild(note);
+ panel.classList.add('on');body.scrollTop=0;
+}
 function settings(){
  pt.textContent='الإعدادات';body.innerHTML='';
  const mk=(t,f)=>{const b=document.createElement('button');b.className='next';b.style.cssText='width:100%;margin:0 auto 12px';b.textContent=t;b.type='button';b.addEventListener('click',f);body.appendChild(b);return b};
@@ -782,7 +795,7 @@ function settings(){
  line('تفعيل تنبيهات الصلاة',!!prefs.enabled,async v=>{prefs.enabled=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));await refreshPrayerNotifications(prefs)});
  PRAYER_ALERTS.forEach(([key,label])=>line('تنبيه صلاة '+label,prefs[key]!==false,v=>{prefs[key]=v;localStorage.setItem('birPrayerAlerts',JSON.stringify(prefs));if(prefs.enabled)refreshPrayerNotifications(prefs)}));
  line('صوت عند الضغط على المسبحة والأذكار',localStorage.getItem('birTapSound')!=='off',v=>{localStorage.setItem('birTapSound',v?'on':'off');toast(v?'تم تشغيل صوت اللمس':'تم إيقاف صوت اللمس')});
- heading('معلومات التطبيق');mk('مشاركة التطبيق',share);mk('حول التطبيق وخصوصية البيانات',()=>toast('عداداتك ورسائلك محفوظة على هذا الجهاز حالياً.'));
+ heading('معلومات التطبيق');mk('مشاركة التطبيق',share);mk('المصادر وحقوق النشر',legalInfo);mk('حول التطبيق وخصوصية البيانات',()=>toast('عداداتك ورسائلك محفوظة على هذا الجهاز حالياً.'));
  panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('heartMsgBtn').onclick=heartMessage;
