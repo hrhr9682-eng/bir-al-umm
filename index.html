@@ -673,6 +673,65 @@ function faithCenter(){
  reciterSel.value=currentReciter;
  body.appendChild(reciterSel);
  const audio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
+ const QURAN_READER_KEY='birQuranLastAyah';
+ const reader=document.createElement('section');reader.className='item';reader.style.cssText='margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:18px';
+ const readerTitle=document.createElement('h3');readerTitle.textContent='المصحف المكتوب';readerTitle.style.cssText='text-align:center;color:var(--berry);margin:4px 0 12px';
+ const readerIntro=document.createElement('p');readerIntro.textContent='قراءة القرآن الكريم من نصّ Tanzil العثماني، مع حفظ موضع التوقف.';readerIntro.style.cssText='text-align:center;line-height:1.8;margin:0 0 12px';
+ const controls=document.createElement('div');controls.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+ const surahPick=document.createElement('select');surahPick.className='fld';surahPick.setAttribute('aria-label','اختيار السورة');
+ SURAHS.forEach((n,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=(i+1)+' - '+n;surahPick.appendChild(o)});
+ const ayahPick=document.createElement('select');ayahPick.className='fld';ayahPick.setAttribute('aria-label','اختيار الآية');
+ const nightBtn=document.createElement('button');nightBtn.type='button';nightBtn.textContent='الوضع الليلي';nightBtn.style.cssText='border:1px solid var(--gold);border-radius:12px;padding:10px;background:var(--card);color:var(--berry);font:700 14px Tajawal';
+ const smaller=document.createElement('button');smaller.type='button';smaller.textContent='A−';smaller.style.cssText=nightBtn.style.cssText;
+ const larger=document.createElement('button');larger.type='button';larger.textContent='A+';larger.style.cssText=nightBtn.style.cssText;
+ const resume=document.createElement('button');resume.type='button';resume.textContent='آخر موضع قراءة';resume.style.cssText=nightBtn.style.cssText;
+ const ayahArea=document.createElement('div');ayahArea.dir='rtl';ayahArea.style.cssText='margin-top:12px;padding:16px;border-radius:16px;background:#fffaf1;color:#33251d;min-height:150px;line-height:2.35;font-size:25px;text-align:justify;transition:background .2s,color .2s';
+ const readerStatus=document.createElement('p');readerStatus.textContent='اضغطي «تحميل المصحف» لجلب النص الأصلي من Tanzil.';readerStatus.style.cssText='font-size:13px;text-align:center;line-height:1.7;margin:10px 0';
+ const loadBtn=document.createElement('button');loadBtn.type='button';loadBtn.textContent='تحميل المصحف المكتوب';loadBtn.style.cssText='width:100%;border:0;border-radius:14px;padding:12px;background:var(--berry);color:white;font:800 15px Tajawal;margin-top:10px';
+ controls.append(surahPick,ayahPick,nightBtn,smaller,larger,resume);
+ reader.append(readerTitle,readerIntro,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
+ let quranRows=null,nightMode=false,fontSize=25;
+ let savedAyah={surah:1,ayah:1};try{savedAyah=JSON.parse(localStorage.getItem(QURAN_READER_KEY))||savedAyah}catch(e){}
+ const quranUrl='https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true&marks=true&sajdah=true&tatweel=true';
+ function setReaderTheme(){ayahArea.style.background=nightMode?'#171522':'#fffaf1';ayahArea.style.color=nightMode?'#f5e8d0':'#33251d';nightBtn.textContent=nightMode?'الوضع النهاري':'الوضع الليلي';ayahArea.style.fontSize=fontSize+'px'}
+ function rememberAyah(surah,ayah){savedAyah={surah:Number(surah),ayah:Number(ayah)};try{localStorage.setItem(QURAN_READER_KEY,JSON.stringify(savedAyah))}catch(e){}}
+ function renderAyah(){
+  if(!quranRows)return;
+  const sn=Number(surahPick.value),an=Number(ayahPick.value),rows=quranRows.filter(x=>x.surah===sn);
+  const current=rows.find(x=>x.ayah===an);
+  if(!current){ayahArea.textContent='تعذّر عرض الآية المحددة.';return}
+  const frag=document.createDocumentFragment();
+  rows.forEach(x=>{const span=document.createElement('span');span.textContent=x.text+' ';span.style.cursor='pointer';span.style.borderRadius='8px';if(x.ayah===an){span.style.background=nightMode?'#51405f':'#f7e3a8';span.style.padding='2px 4px'}span.title='اضغطي لحفظ موضع القراءة';span.addEventListener('click',()=>{ayahPick.value=String(x.ayah);rememberAyah(sn,x.ayah);renderAyah();readerStatus.textContent='تم حفظ موضع القراءة: سورة '+SURAHS[sn-1]+'، الآية '+x.ayah});frag.appendChild(span);const mark=document.createElement('span');mark.textContent=' ۝'+x.ayah+' ';mark.style.cssText='font-size:.72em;color:var(--berry);white-space:nowrap';frag.appendChild(mark)});
+  ayahArea.replaceChildren(frag);rememberAyah(sn,an);setReaderTheme();
+ }
+ function updateAyahOptions(){
+  const sn=Number(surahPick.value),rows=quranRows.filter(x=>x.surah===sn);ayahPick.replaceChildren();
+  rows.forEach(x=>{const o=document.createElement('option');o.value=String(x.ayah);o.textContent='الآية '+x.ayah;ayahPick.appendChild(o)});
+ }
+ async function loadQuranText(){
+  if(quranRows){readerStatus.textContent='المصحف جاهز للقراءة.';return}
+  loadBtn.disabled=true;loadBtn.textContent='جارٍ تحميل نص المصحف…';readerStatus.textContent='يتم جلب النص مباشرة من مصدر Tanzil الرسمي. يحتاج الاتصال بالإنترنت.';
+  try{
+   const response=await fetch(quranUrl,{method:'GET',mode:'cors',cache:'no-cache'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const raw=await response.text();
+   const parsed=[];
+   raw.split(/\\r?\\n/).forEach(line=>{if(!line||line[0]==='#')return;const m=line.match(/^(\\d+)\\|(\\d+)\\|(.+)$/);if(m)parsed.push({surah:Number(m[1]),ayah:Number(m[2]),text:m[3]})});
+   if(parsed.length!==6236)throw new Error('عدد الآيات المستلمة غير مكتمل: '+parsed.length);
+   quranRows=parsed;surahPick.value=String(Math.min(114,Math.max(1,savedAyah.surah||1)));updateAyahOptions();
+   ayahPick.value=String(Math.min(Number(ayahPick.options.length),Math.max(1,savedAyah.ayah||1)));
+   renderAyah();readerStatus.textContent='تم تحميل ٦٢٣٦ آية من نص Tanzil العثماني. اضغطي على أي آية لحفظ موضع القراءة.';
+   loadBtn.textContent='تم تحميل المصحف';
+  }catch(error){readerStatus.textContent='لم نتمكن من تحميل النص الآن. قد يمنع الاتصال أو المتصفح الوصول إلى خادم المصدر. لم نعرض نصاً بديلاً حتى نحافظ على دقة المصحف.';loadBtn.textContent='إعادة المحاولة';loadBtn.disabled=false}
+ }
+ loadBtn.addEventListener('click',loadQuranText);
+ surahPick.addEventListener('change',()=>{if(!quranRows)return;updateAyahOptions();renderAyah()});
+ ayahPick.addEventListener('change',renderAyah);
+ nightBtn.addEventListener('click',()=>{nightMode=!nightMode;setReaderTheme();if(quranRows)renderAyah()});
+ smaller.addEventListener('click',()=>{fontSize=Math.max(19,fontSize-2);setReaderTheme()});
+ larger.addEventListener('click',()=>{fontSize=Math.min(36,fontSize+2);setReaderTheme()});
+ resume.addEventListener('click',()=>{if(!quranRows){loadQuranText().then(()=>{});return}surahPick.value=String(savedAyah.surah||1);updateAyahOptions();ayahPick.value=String(savedAyah.ayah||1);renderAyah();readerStatus.textContent='عدنا إلى آخر موضع قراءة محفوظ.'});
+ setReaderTheme();
  const setQuranTrack=()=>{audio.pause();audio.src=(reciterServers[currentReciter]||reciterServers.husary)+String(sel.value).padStart(3,'0')+'.mp3';audio.load();const label=audio.parentElement.querySelector('p');if(label)label.textContent='القارئ: '+(wantedReciters.find(r=>r.key===currentReciter)||wantedReciters[4]).name};
  sel.onchange=()=>{setQuranTrack();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
  reciterSel.onchange=()=>{currentReciter=reciterSel.value;try{localStorage.setItem('birQuranReciter',currentReciter)}catch(e){}setQuranTrack();toast('تم اختيار القارئ '+reciterSel.options[reciterSel.selectedIndex].text)};
