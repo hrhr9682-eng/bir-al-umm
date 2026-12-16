@@ -745,6 +745,9 @@ function faithCenter(){
  const audio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
  const QURAN_READER_KEY='birQuranLastAyah';
  const QURAN_NIGHT_KEY='birQuranNightMode';
+ const QURAN_PAGE_BOOKMARK_KEY='birQuranPageBookmark';
+ let savedPageBookmark=null;try{savedPageBookmark=JSON.parse(localStorage.getItem(QURAN_PAGE_BOOKMARK_KEY))||null}catch(e){}
+
  const reader=document.createElement('section');reader.className='item';reader.style.cssText='margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:18px';
  const readerTitle=document.createElement('h3');readerTitle.textContent='المصحف المكتوب';readerTitle.style.cssText='text-align:center;color:var(--berry);margin:4px 0 12px';
  const readerIntro=document.createElement('p');readerIntro.textContent='المصحف العثماني محفوظ داخل التطبيق؛ يمكنك القراءة دون إنترنت مع حفظ موضع التوقف. النص من مشروع Tanzil.';readerIntro.style.cssText='text-align:center;line-height:1.8;margin:0 0 12px';
@@ -756,10 +759,16 @@ function faithCenter(){
  const smaller=document.createElement('button');smaller.type='button';smaller.textContent='A−';smaller.style.cssText=nightBtn.style.cssText;
  const larger=document.createElement('button');larger.type='button';larger.textContent='A+';larger.style.cssText=nightBtn.style.cssText;
  const resume=document.createElement('button');resume.type='button';resume.textContent='آخر موضع قراءة';resume.style.cssText=nightBtn.style.cssText;
+ const pageBookmarkLabel=document.createElement('label');pageBookmarkLabel.textContent='رقم صفحة المصحف (١–٦٠٤)';pageBookmarkLabel.style.cssText='display:block;margin:12px 0 6px;font-weight:700;color:var(--berry)';
+ const pageBookmarkInput=document.createElement('input');pageBookmarkInput.type='number';pageBookmarkInput.min='1';pageBookmarkInput.max='604';pageBookmarkInput.inputMode='numeric';pageBookmarkInput.placeholder='مثال: 25';pageBookmarkInput.className='fld';pageBookmarkInput.setAttribute('aria-label','رقم صفحة المصحف');
+ const savePageBookmark=document.createElement('button');savePageBookmark.type='button';savePageBookmark.textContent='حفظ علامة الصفحة';savePageBookmark.style.cssText=nightBtn.style.cssText;
+ const openPageBookmark=document.createElement('button');openPageBookmark.type='button';openPageBookmark.textContent='العودة إلى العلامة المحفوظة';openPageBookmark.style.cssText=nightBtn.style.cssText;
+ if(savedPageBookmark&&savedPageBookmark.page)pageBookmarkInput.value=String(savedPageBookmark.page);
+
  const ayahArea=document.createElement('div');ayahArea.dir='rtl';ayahArea.style.cssText='margin-top:12px;padding:16px;border-radius:16px;background:#fffaf1;color:#33251d;min-height:150px;line-height:2.35;font-size:25px;text-align:justify;transition:background .2s,color .2s';
  const readerStatus=document.createElement('p');readerStatus.textContent='اضغطي «فتح المصحف المكتوب» لبدء القراءة دون إنترنت.';readerStatus.style.cssText='font-size:13px;text-align:center;line-height:1.7;margin:10px 0';
  const loadBtn=document.createElement('button');loadBtn.type='button';loadBtn.textContent='فتح المصحف المكتوب';loadBtn.style.cssText='width:100%;border:0;border-radius:14px;padding:12px;background:var(--berry);color:white;font:800 15px Tajawal;margin-top:10px';
- controls.append(surahPick,ayahPick,nightBtn,smaller,larger,resume);
+ controls.append(surahPick,ayahPick,nightBtn,smaller,larger,resume,pageBookmarkLabel,pageBookmarkInput,savePageBookmark,openPageBookmark);
  reader.append(readerTitle,readerIntro,controls,ayahArea,readerStatus,loadBtn);body.appendChild(reader);
  let quranRows=null,nightMode=false,fontSize=25;
  try{nightMode=localStorage.getItem(QURAN_NIGHT_KEY)==='on'}catch(e){}
@@ -800,6 +809,24 @@ function faithCenter(){
   }catch(error){readerStatus.textContent='تعذّر فتح ملف المصحف المحفوظ. لم نعرض نصاً بديلاً حفاظاً على دقة الآيات.';loadBtn.textContent='إعادة المحاولة';loadBtn.disabled=false}
  }
  loadBtn.addEventListener('click',loadQuranText);
+ savePageBookmark.addEventListener('click',()=>{
+  const page=Number(pageBookmarkInput.value);
+  if(!Number.isInteger(page)||page<1||page>604){readerStatus.textContent='اكتبي رقم صفحة صحيحاً من ١ إلى ٦٠٤.';return}
+  if(!quranRows){readerStatus.textContent='افتحي المصحف أولاً وحددي الآية التي وصلتي إليها، ثم احفظي رقم الصفحة.';return}
+  savedPageBookmark={page,surah:Number(surahPick.value),ayah:Number(ayahPick.value)};
+  try{localStorage.setItem(QURAN_PAGE_BOOKMARK_KEY,JSON.stringify(savedPageBookmark))}catch(e){}
+  readerStatus.textContent='تم حفظ علامة الصفحة '+page+' عند سورة '+SURAHS[savedPageBookmark.surah-1]+'، الآية '+savedPageBookmark.ayah+'.';
+ });
+ openPageBookmark.addEventListener('click',async()=>{
+  let mark=savedPageBookmark;try{mark=JSON.parse(localStorage.getItem(QURAN_PAGE_BOOKMARK_KEY))||mark}catch(e){}
+  if(!mark||!mark.surah||!mark.ayah){readerStatus.textContent='لا توجد علامة صفحة محفوظة بعد.';return}
+  if(!quranRows)await loadQuranText();
+  if(!quranRows)return;
+  surahPick.value=String(mark.surah);updateAyahOptions();ayahPick.value=String(mark.ayah);renderAyah();
+  pageBookmarkInput.value=String(mark.page);
+  readerStatus.textContent='رجعناكِ إلى العلامة المحفوظة: صفحة '+mark.page+'، سورة '+SURAHS[mark.surah-1]+'، الآية '+mark.ayah+'.';
+ });
+
  surahPick.addEventListener('change',()=>{if(!quranRows)return;updateAyahOptions();renderAyah()});
  ayahPick.addEventListener('change',renderAyah);
  nightBtn.addEventListener('click',()=>{nightMode=!nightMode;try{localStorage.setItem(QURAN_NIGHT_KEY,nightMode?'on':'off')}catch(e){}setReaderTheme();if(quranRows)renderAyah()});
