@@ -440,7 +440,7 @@ function prayerCenter(){
   if(window.NativePrayerNotifications&&window.NativePrayerNotifications.isNative()){
    try{
     if(master.checked)await window.NativePrayerNotifications.requestPermission();
-    saveAlertPrefs();
+    saveAlertPrefs(true);
     if(master.checked){
      const result=await schedulePrayerWindow(window.__birCurrentPrayerTimings||null);
      alertStatus.textContent='تمت جدولة '+result.scheduled+' تنبيهات للصلاة على هذا الجهاز.';
