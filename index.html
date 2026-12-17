@@ -289,7 +289,7 @@ const qiblaBtn=document.createElement('button');qiblaBtn.className='btn';qiblaBt
 
 
 document.querySelector('.gift').onclick=()=>open('gifts');
-function open(k){const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
+function open(k){if(k==='msg'){greetings('morning');try{location.hash=k}catch(e){};return;}const s=SECS.find(x=>x.k===k);pt.textContent=s.t;body.innerHTML='';
 if(k==='msg'){const greet=chip('☀ رسائل صباحية ومسائية 🌙',()=>greetings('morning'),true);greet.style.cssText+=';display:block;margin:0 auto 12px';body.appendChild(greet);}
 const pers=(x,n)=>{let y=x.replace(/^يا أمي، /,'يا '+n+'، ').replace(/^أمي، /,n+'، ').replace(/يا أمي/,'يا '+n);return y===x?n+'، '+x:y};
 const box=document.createElement('div');
