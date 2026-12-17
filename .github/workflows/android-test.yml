@@ -1,5 +1,5 @@
 name: Android test APK
-# Build isolated preview: Quran, morning adhkar, and evening adhkar have separate screens.
+# Build isolated preview: Quran, morning adhkar and evening adhkar are isolated from other content.
 
 on:
   workflow_dispatch:
