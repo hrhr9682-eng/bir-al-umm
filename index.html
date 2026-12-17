@@ -855,7 +855,7 @@ function faithCenter(){
   const label=audio._label;
   if(label)label.textContent='القارئ: '+(wantedReciters.find(r=>r.key===currentReciter)||wantedReciters[4]).name;
   if(!server){audio.removeAttribute('src');audio.load();if(audio._timeDisplay)audio._timeDisplay.textContent='جارٍ تجهيز رابط القارئ المختار…';return}
-  audio.src=server.replace(/\\/?$/,'/')+String(sel.value).padStart(3,'0')+'.mp3';
+  audio.src=server.replace(/\/?$/,'/')+String(sel.value).padStart(3,'0')+'.mp3';
   audio.load();
   if(audio._timeDisplay)audio._timeDisplay.textContent='جارٍ تحميل مدة السورة…';
  };
@@ -874,7 +874,7 @@ function faithCenter(){
     });
     if(!found||!Array.isArray(found.moshaf)||!found.moshaf.length)return;
     const read=found.moshaf.find(m=>Number(m.surah_total)>=114&&m.server)||found.moshaf.find(m=>m.server);
-    if(read&&read.server)reciterServers[w.key]=read.server.replace(/\\/?$/,'/');
+    if(read&&read.server)reciterServers[w.key]=read.server.replace(/\/?$/,'/');
    });
    recitersLoaded=true;
    if(reciterServers[currentReciter])setQuranTrack();
