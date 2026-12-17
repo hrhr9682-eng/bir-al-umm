@@ -84,6 +84,42 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
   margin:0!important;transform:none!important;
 }
 
+
+/* Dua cards: isolated vertical layout, with actions below the full prayer */
+#panel .body > .dua-list{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:20px!important;width:100%!important;
+  min-width:0!important;height:auto!important;overflow:visible!important;
+}
+#panel .body > .dua-list > .dua-card{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  position:relative!important;inset:auto!important;float:none!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:20px!important;overflow:hidden!important;
+  box-sizing:border-box!important;transform:none!important;contain:layout style!important;
+}
+#panel .body > .dua-list > .dua-card > .dua-card-text{
+  display:block!important;position:static!important;inset:auto!important;float:none!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  line-height:2!important;text-align:center!important;transform:none!important;box-sizing:border-box!important;
+}
+#panel .body > .dua-list > .dua-card > .dua-actions{
+  display:flex!important;position:static!important;inset:auto!important;float:none!important;
+  flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;
+  margin:18px 0 0!important;padding:12px 0 0!important;clear:both!important;
+  border-top:1px solid rgba(217,164,65,.55)!important;
+  justify-content:center!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;
+  transform:none!important;box-sizing:border-box!important;
+}
+#panel .body > .dua-list > .dua-card > .dua-actions > button{
+  display:inline-flex!important;position:static!important;inset:auto!important;float:none!important;
+  flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:40px!important;
+  margin:0!important;transform:none!important;
+}
+
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="adhkar-morning.js"></script>
@@ -347,9 +383,9 @@ function open(k){if(k==='msg'){greetings('morning');try{location.hash=k}catch(e)
 if(k==='msg'){const greet=chip('☀ رسائل صباحية ومسائية 🌙',()=>greetings('morning'),true);greet.style.cssText+=';display:block;margin:0 auto 12px';body.appendChild(greet);}
 const pers=(x,n)=>{let y=x.replace(/^يا أمي، /,'يا '+n+'، ').replace(/^أمي، /,n+'، ').replace(/يا أمي/,'يا '+n);return y===x?n+'، '+x:y};
 const box=document.createElement('div');
-if(k==='story')box.className='story-list';
+if(k==='story')box.className='story-list';if(k==='dua')box.className='dua-list';
 let storyShown=0;
-const makeItem=(t)=>{const d=document.createElement('div');d.className=k==='story'?'item story-card':'item';const p=document.createElement('div');if(k==='story')p.className='story-card-text';p.textContent=t;d.appendChild(p);const r=document.createElement('div');if(k==='story')r.className='story-actions';else r.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:12px';if(!['gift','frame','idea'].includes(k))r.appendChild(chip('نسخ',()=>copyTxt(t)));r.appendChild(chip('مشاركة',()=>shareTxt(t)));d.appendChild(r);box.appendChild(d)};
+const makeItem=(t)=>{const d=document.createElement('div');d.className=k==='story'?'item story-card':k==='dua'?'item dua-card':'item';const p=document.createElement('div');if(k==='story')p.className='story-card-text';if(k==='dua')p.className='dua-card-text';p.textContent=t;d.appendChild(p);const r=document.createElement('div');if(k==='story')r.className='story-actions';else if(k==='dua')r.className='dua-actions';else r.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:12px';if(!['gift','frame','idea'].includes(k))r.appendChild(chip('نسخ',()=>copyTxt(t)));r.appendChild(chip('مشاركة',()=>shareTxt(t)));d.appendChild(r);box.appendChild(d)};
 const addStoryBatch=()=>{const next=s.l.slice(storyShown,storyShown+6);next.forEach(makeItem);storyShown+=next.length;};
 const fill=()=>{box.innerHTML='';if(k==='story'){storyShown=0;addStoryBatch();return;}const nm=k==='msg'?getName():'';s.l.forEach(t0=>{const t=nm?pers(t0,nm):t0;makeItem(t)})};
 if(k==='msg'){const i=document.createElement('input');i.className='fld';i.maxLength=20;i.placeholder='اكتب/اكتبي اسم الوالد أو الوالدة لتخصيص الرسائل';i.value=getName();i.oninput=()=>{setName(i.value.trim());fill()};body.appendChild(i)}
