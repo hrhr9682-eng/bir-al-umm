@@ -1,39 +1,23 @@
-importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-
-const CACHE = 'bir-v1';
-const SHELL = ['./', './index.html', './cover.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+// Retire the legacy service worker for /bir-al-umm/.
+// The new app and its service worker live at the site root.
+self.addEventListener('install', event => {
+  event.waitUntil(self.skipWaiting());
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    // Delete only the cache owned by the legacy app; leave all other
+    // origin caches (including the new root app cache) untouched.
+    await caches.delete('bir-v1');
+    await self.registration.unregister();
 
-// Network first (so updates arrive), fall back to cache when offline.
-// Audio, APIs and OneSignal requests are left alone.
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || r.headers.has('range')) return;
-  const u = new URL(r.url);
-  const fonts = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
-  if (u.origin !== location.origin && !fonts) return;
-  e.respondWith(
-    fetch(r).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(r, copy));
-      }
-      return res;
-    }).catch(() =>
-      caches.match(r, { ignoreSearch: true }).then(m =>
-        m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error())
-      )
-    )
-  );
+    const clientsList = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+
+    await Promise.all(clientsList
+      .filter(client => new URL(client.url).pathname.startsWith('/bir-al-umm/'))
+      .map(client => client.navigate('https://hrhr9682-eng.github.io/')));
+  })());
 });
