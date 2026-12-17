@@ -1,5 +1,5 @@
 name: Android test APK
-# Rebuild isolated Quran and adhkar preview with a separate installable package ID.
+# Build isolated preview: Quran and adhkar now have separate navigable screens.
 
 on:
   workflow_dispatch:
