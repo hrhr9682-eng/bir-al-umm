@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - android-test
+      - craft-fix-preview
 
 permissions:
   contents: read
