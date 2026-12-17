@@ -820,17 +820,24 @@ function faithCenter(){
  const setQuranTrack=()=>{audio.pause();audio.src=(reciterServers[currentReciter]||reciterServers.husary)+String(sel.value).padStart(3,'0')+'.mp3';audio.load();const label=audio.parentElement.querySelector('p');if(label)label.textContent='القارئ: '+(wantedReciters.find(r=>r.key===currentReciter)||wantedReciters[4]).name};
  sel.onchange=()=>{setQuranTrack();toast('تم اختيار سورة '+SURAHS[Number(sel.value)-1])};
  reciterSel.onchange=()=>{currentReciter=reciterSel.value;try{localStorage.setItem('birQuranReciter',currentReciter)}catch(e){}setQuranTrack();toast('تم اختيار القارئ '+reciterSel.options[reciterSel.selectedIndex].text)};
- fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>{if(!r.ok)throw new Error('reciters');return r.json()}).then(data=>{
-  const all=data.reciters||[];
-  wantedReciters.forEach(w=>{
-   const found=all.find(r=>w.terms.some(term=>term.toLowerCase().split(/\s+/).every(token=>((r.name||'')+' '+(r.name_latin||'')).toLowerCase().includes(token))));
-   if(!found||!found.moshaf||!found.moshaf.length)return;
-   const read=found.moshaf.find(m=>Number(m.surah_total)>=114)||found.moshaf[0];
-   if(read&&read.server)reciterServers[w.key]=read.server;
-  });
-  if(!reciterServers[currentReciter])currentReciter='husary';
-  reciterSel.value=currentReciter;setQuranTrack();
- }).catch(()=>{reciterSel.value='husary';currentReciter='husary';setQuranTrack()});
+ let recitersLoaded=false;
+ const loadReciterServers=()=>{
+  if(recitersLoaded)return;
+  recitersLoaded=true;
+  fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>{if(!r.ok)throw new Error('reciters');return r.json()}).then(data=>{
+   const all=data.reciters||[];
+   wantedReciters.forEach(w=>{
+    const found=all.find(r=>w.terms.some(term=>term.toLowerCase().split(/\\s+/).every(token=>((r.name||'')+' '+(r.name_latin||'')).toLowerCase().includes(token))));
+    if(!found||!found.moshaf||!found.moshaf.length)return;
+    const read=found.moshaf.find(m=>Number(m.surah_total)>=114)||found.moshaf[0];
+    if(read&&read.server)reciterServers[w.key]=read.server;
+   });
+   if(!reciterServers[currentReciter])currentReciter='husary';
+   reciterSel.value=currentReciter;setQuranTrack();
+  }).catch(()=>{reciterSel.value='husary';currentReciter='husary';setQuranTrack()});
+ };
+ reciterSel.addEventListener('focus',loadReciterServers);
+ reciterSel.addEventListener('pointerdown',loadReciterServers);
  heading('الأذكار مكتوبة كاملة');
  const AZKAR_COUNT_KEY='birAzkarCounts';
  let azkarCounts={};try{azkarCounts=JSON.parse(localStorage.getItem(AZKAR_COUNT_KEY))||{}}catch(e){}
