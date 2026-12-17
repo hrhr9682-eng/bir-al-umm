@@ -732,8 +732,8 @@ function faithCenter(){
   menu.hidden=view!=='menu';quranScreen.hidden=view!=='quran';azkarScreen.hidden=view!=='azkar';
   if(view==='azkar'){azkarTabs.hidden=false;azkarArea.hidden=true;azkarExtras.hidden=true;azkarScreen.querySelector('h3').hidden=false}
   pt.textContent=view==='quran'?'القرآن الكريم':view==='azkar'?'أذكار الصباح والمساء':'القرآن والأذكار';
-  close.textContent='‹';close.setAttribute('aria-label','رجوع');
-  close.onclick=()=>{
+  document.getElementById('close').textContent='‹';document.getElementById('close').setAttribute('aria-label','رجوع');
+  document.getElementById('close').onclick=()=>{
    if(faithView==='quran'||faithView==='azkar'){showView('menu');return}
    if(faithView==='azkarGroup'){azkarArea.hidden=true;azkarTabs.hidden=false;azkarScreen.querySelector('h3').hidden=false;azkarExtras.hidden=true;faithView='azkar';pt.textContent='أذكار الصباح والمساء';body.scrollTop=0;return}
    shut();
@@ -971,12 +971,12 @@ function faithCenter(){
  heading('🤲 أدعية للوالدين');
  FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0';c.append(p);screenTarget.appendChild(c)});
  const stop=chip('إيقاف الصوت',()=>{[audio].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';screenTarget.appendChild(stop);screenTarget=azkarScreen;
- close.textContent='‹';close.setAttribute('aria-label','رجوع');showView('menu');panel.classList.add('on');body.scrollTop=0;
+ document.getElementById('close').textContent='‹';document.getElementById('close').setAttribute('aria-label','رجوع');showView('menu');panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('faithBtn').onclick=faithCenter;
 document.getElementById('dhikrShortcutBtn').addEventListener('click',faithCenter);
 
-function shut(){panel.classList.remove('on');close.textContent='✕';close.setAttribute('aria-label','إغلاق');close.onclick=shut;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function shut(){panel.classList.remove('on');document.getElementById('close').textContent='✕';document.getElementById('close').setAttribute('aria-label','إغلاق');document.getElementById('close').onclick=shut;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
