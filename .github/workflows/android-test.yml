@@ -1,4 +1,5 @@
 name: Android test APK
+# Rebuild isolated craft preview after package ID change.
 
 on:
   workflow_dispatch:
