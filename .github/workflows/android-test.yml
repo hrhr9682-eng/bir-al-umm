@@ -1,5 +1,5 @@
 name: Android test APK
-# Rebuild isolated craft preview after package ID change.
+# Rebuild isolated Quran and adhkar preview with a separate installable package ID.
 
 on:
   workflow_dispatch:
