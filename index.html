@@ -361,7 +361,7 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
  const refreshOrderLink=()=>{const number=(orderPhone.value||'').replace(/\\D/g,'');whatsappLink.href=number?'https://wa.me/'+number+'?text='+encodeURIComponent('مرحباً، أود الاستفسار عن أعمالك اليدوية.'):'#';whatsappLink.style.opacity=number?'1':'.5'};
  orderPhone.addEventListener('input',refreshOrderLink);refreshOrderLink();orderScreen.append(orderInfo,orderPhone,saveContact,whatsappLink);
  const openCraftScreen=(index)=>{home.style.display='none';galleryScreen.style.display=index===0?'block':'none';detailsScreen.style.display=index===1?'block':'none';orderScreen.style.display=index===2?'block':'none';if(index===1)renderDetails();if(index===0)renderGallery();body.scrollTop=0};
- features.querySelectorAll('div').forEach((card,index)=>{card.style.cursor='pointer';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.addEventListener('click',()=>openCraftScreen(index));card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openCraftScreen(index)}})});
+ Array.from(features.children).forEach((card,index)=>{card.style.cursor='pointer';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.addEventListener('click',()=>openCraftScreen(index));card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openCraftScreen(index)}})});
  body.append(home,galleryScreen,detailsScreen,orderScreen);renderGallery();
  panel.classList.add('on');body.scrollTop=0;
 });
