@@ -103,7 +103,6 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <button class="cta" id="cardBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="4"/><path d="M10 11h12M10 16h8M10 21l4-2 4 2 4-2"/></svg></span><span>صمّمي بطاقة للوالدين</span></button>
 <button class="cta ch" id="chBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M17 3c2 7-5 8-3 14 1-2 4-3 5-7 6 5 9 10 6 15-4 7-16 6-19 0-3-6 2-12 7-16-1 5 1 6 2 7 3-5 1-9 2-13Z"/></svg></span><span>تحدي اليوم</span></button>
 <button class="cta" id="heartMsgBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15Z"/></svg></span><span>رسالة من القلب</span></button>
-<button class="cta" id="greetingsBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="10" cy="15" r="5"/><path d="M10 2v3M10 25v3M1 15h3M16 15h3M4 6l2 2M16 6l-2 2"/><path d="M23 10a8 8 0 0 0 7 13 8 8 0 1 1-7-13Z"/></svg></span><span>رسائل صباحية ومسائية لمن تحب</span></button>
 
 <button class="cta" id="tasbeehBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4c-7 0-11 5-11 12s4 12 11 12 11-5 11-12S23 4 16 4Z"/><path d="M16 1v3M16 28v3"/><circle cx="16" cy="8" r="1.4"/><circle cx="23" cy="11" r="1.4"/><circle cx="24" cy="19" r="1.4"/><circle cx="16" cy="24" r="1.4"/><circle cx="8" cy="19" r="1.4"/><circle cx="9" cy="11" r="1.4"/></svg></span><span>المسبحة الإلكترونية</span></button>
 <button class="cta" id="faithBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 8c5-2 9-1 13 2v18c-4-3-8-4-13-2ZM29 8c-5-2-9-1-13 2v18c4-3 8-4 13-2Z"/><path d="M7 13c3-1 5 0 7 1M7 18c3-1 5 0 7 1M25 13c-3-1-5 0-7 1M25 18c-3-1-5 0-7 1"/></svg></span><span>القرآن الكريم والأذكار</span></button>
@@ -703,6 +702,7 @@ const FAITH_DUAS=[
 ];
 function faithCenter(view='hub'){
  pt.textContent=view==='quran'?'القرآن الكريم':view==='azkar'?'أذكار الصباح والمساء':'القرآن الكريم والأذكار';body.innerHTML='';
+ let quranAudio=null;
  const heading=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='color:var(--berry);text-align:center;margin:18px 0 10px';body.appendChild(h)};
  const back=()=>{const b=chip('‹ رجوع',()=>faithCenter('hub'));b.style.display='block';b.style.margin='4px auto 12px';body.appendChild(b)};
  if(view==='hub'){
@@ -734,7 +734,7 @@ function faithCenter(view='hub'){
  wantedReciters.forEach(r=>{const o=document.createElement('option');o.value=r.key;o.textContent=r.name;reciterSel.appendChild(o)});
  reciterSel.value=currentReciter;
  body.appendChild(reciterSel);
- const audio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
+ quranAudio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
  const QURAN_READER_KEY='birQuranLastAyah';
  const QURAN_NIGHT_KEY='birQuranNightMode';
  const QURAN_PAGE_BOOKMARK_KEY='birQuranPageBookmark';
@@ -915,10 +915,8 @@ function faithCenter(view='hub'){
   });
  }
  renderAzkarGroup(0);
- heading('🤲 أدعية للوالدين');
- FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0';c.append(p);body.appendChild(c)});
  }
- const stop=chip('إيقاف الصوت',()=>{[audio].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);
+ const stop=chip('إيقاف الصوت',()=>{if(quranAudio)quranAudio.pause();toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';body.appendChild(stop);
  panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('faithBtn').onclick=faithCenter;
@@ -1041,7 +1039,7 @@ function settings(){
  panel.classList.add('on');body.scrollTop=0;
 }
 applyAppLanguage();
-document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
+
 document.getElementById('heartMsgBtn').onclick=heartMessage;
 document.getElementById('shareBtn').onclick=share;document.getElementById('cardBtn').onclick=cards;document.getElementById('chBtn').onclick=challenge;
 const TASKS=['اتصل بأمك أو أبيك اليوم واطمئن عليهما','قبّل رأس أمك وأبيك أو يد أحدهما','اكتب لوالديك رسالة شكر قصيرة','حضّر لهما وجبتهما المفضلة','استمع لحكاية من ذكرياتهما دون مقاطعة','ساعدهما في مهمة منزلية قبل أن يطلبا','ادعُ لهما بالصحة والعافية بعد كل صلاة','اجلس معهما عشر دقائق بدون جوال','أحضر لهما وردة أو شيئاً يفرحهما','اسألهما عن أمنية وحاول تحقيقها','اشكرهما أمام العائلة','التقط معهما صورة جميلة واحتفظ بها','اعتذر لهما عن أي موقف أزعجهما','حضّر لهما كوب شاي أو قهوة بيدك','خذهما في نزهة قصيرة إلى مكان يحبانه','اكتب أجمل ما تعلمته من والديك','اتصل بهما فيديو إذا كنت بعيداً','رتّب لهما شيئاً كان يتعبهما','اقرأ لهما آيات من القرآن أو استمع معهما','اسمع نصيحتهما وقل لهما شكراً','تصدّق بنية برّ والديك','شاركهما ضحكة أو ذكرى جميلة','اسألهما عن أجمل يوم في حياتهما','نادِ كل واحد منهما بأحب الألقاب إلى قلبه','تعلّم منهما وصفة أو مهارة','اجلس بقربهما وامنحهما وقتك','اشكرهما على تضحية قدّماها لك','تفقّد صحتهما واحتياجاتهما','ادعُ لوالديك دعاءً من قلبك','قل لهما: أحبكما يا أمي وأبي بصوت مسموع'];
