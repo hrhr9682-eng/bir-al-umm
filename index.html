@@ -734,7 +734,7 @@ function faithCenter(view='hub'){
  wantedReciters.forEach(r=>{const o=document.createElement('option');o.value=r.key;o.textContent=r.name;reciterSel.appendChild(o)});
  reciterSel.value=currentReciter;
  body.appendChild(reciterSel);
- quranAudio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');
+ const audio=player(reciterServers.husary+'001.mp3','القارئ: محمود خليل الحصري');quranAudio=audio;
  const QURAN_READER_KEY='birQuranLastAyah';
  const QURAN_NIGHT_KEY='birQuranNightMode';
  const QURAN_PAGE_BOOKMARK_KEY='birQuranPageBookmark';
