@@ -727,15 +727,23 @@ function faithCenter(){
  quranScreen.hidden=true;azkarScreen.hidden=true;
  const makeMainChoice=(symbol,label,desc,action)=>{const btn=document.createElement('button');btn.type='button';btn.className='item';btn.style.cssText='width:100%;min-height:138px;border:2px solid var(--gold);border-radius:22px;background:var(--card);color:var(--berry);padding:20px 14px;text-align:center;font:800 20px Tajawal;box-shadow:0 4px 12px rgba(90,6,48,.09)';const icon=document.createElement('div');icon.textContent=symbol;icon.style.cssText='font-size:42px;line-height:1.3;margin-bottom:8px';const title=document.createElement('div');title.textContent=label;const sub=document.createElement('small');sub.textContent=desc;sub.style.cssText='display:block;font-size:13px;margin-top:7px;color:var(--ink);font-weight:700';btn.append(icon,title,sub);btn.addEventListener('click',action);return btn};
  let faithView='menu';
+ const setVisible=(el,visible,display='block')=>{el.hidden=!visible;el.style.setProperty('display',visible?display:'none','important')};
  const showView=view=>{
   faithView=view;
-  menu.hidden=view!=='menu';quranScreen.hidden=view!=='quran';azkarScreen.hidden=view!=='azkar';
-  if(view==='azkar'){azkarTabs.hidden=false;azkarArea.hidden=true;azkarExtras.hidden=true;azkarScreen.querySelector('h3').hidden=false}
+  setVisible(menu,view==='menu','grid');
+  setVisible(quranScreen,view==='quran');
+  setVisible(azkarScreen,view==='azkar');
+  if(view==='azkar'){
+   setVisible(azkarTabs,true,'grid');setVisible(azkarArea,false);setVisible(azkarExtras,false);
+  }
   pt.textContent=view==='quran'?'القرآن الكريم':view==='azkar'?'أذكار الصباح والمساء':'القرآن والأذكار';
   document.getElementById('close').textContent='‹';document.getElementById('close').setAttribute('aria-label','رجوع');
   document.getElementById('close').onclick=()=>{
    if(faithView==='quran'||faithView==='azkar'){showView('menu');return}
-   if(faithView==='azkarGroup'){azkarArea.hidden=true;azkarTabs.hidden=false;azkarScreen.querySelector('h3').hidden=false;azkarExtras.hidden=true;faithView='azkar';pt.textContent='أذكار الصباح والمساء';body.scrollTop=0;return}
+   if(faithView==='azkarGroup'){
+    setVisible(azkarArea,false);setVisible(azkarTabs,true,'grid');setVisible(azkarExtras,false);
+    faithView='azkar';pt.textContent='أذكار الصباح والمساء';body.scrollTop=0;return;
+   }
    shut();
   };
   body.scrollTop=0;
@@ -906,7 +914,6 @@ function faithCenter(){
  setQuranTrack();
  loadReciterServers();
  screenTarget=azkarScreen;
- heading('أذكار الصباح والمساء');
  const AZKAR_COUNT_KEY='birAzkarCounts';
  let azkarCounts={};try{azkarCounts=JSON.parse(localStorage.getItem(AZKAR_COUNT_KEY))||{}}catch(e){}
  function saveAzkarCounts(){try{localStorage.setItem(AZKAR_COUNT_KEY,JSON.stringify(azkarCounts))}catch(e){}}
@@ -926,7 +933,7 @@ function faithCenter(){
  }
  const azkarTabs=document.createElement('div');azkarTabs.setAttribute('dir','rtl');azkarTabs.style.cssText='display:grid;grid-template-columns:1fr;gap:14px;width:100%;margin:14px 0;padding:8px 0;box-sizing:border-box';
  const azkarArea=document.createElement('div');azkarArea.hidden=true;
- const makeAzkarTab=(label,index,symbol,desc)=>{const button=document.createElement('button');button.type='button';button.className='item';button.style.cssText='width:100%;min-height:112px;border:2px solid var(--gold);border-radius:20px;background:var(--card);color:var(--berry);padding:18px 14px;text-align:center;font:800 19px Tajawal;box-shadow:0 4px 12px rgba(90,6,48,.08)';const icon=document.createElement('div');icon.textContent=symbol;icon.style.cssText='font-size:34px;margin-bottom:6px';const title=document.createElement('div');title.textContent=label;const sub=document.createElement('small');sub.textContent=desc;sub.style.cssText='display:block;margin-top:6px;color:var(--ink);font-size:13px';button.append(icon,title,sub);button.addEventListener('click',()=>{faithView='azkarGroup';azkarTabs.hidden=true;azkarScreen.querySelector('h3').hidden=true;azkarArea.hidden=false;azkarExtras.hidden=true;azkarArea.replaceChildren();pt.textContent=label;body.scrollTop=0;renderAzkarGroup(index)});return button};
+ const makeAzkarTab=(label,index,symbol,desc)=>{const button=document.createElement('button');button.type='button';button.className='item';button.style.cssText='width:100%;min-height:112px;border:2px solid var(--gold);border-radius:20px;background:var(--card);color:var(--berry);padding:18px 14px;text-align:center;font:800 19px Tajawal;box-shadow:0 4px 12px rgba(90,6,48,.08)';const icon=document.createElement('div');icon.textContent=symbol;icon.style.cssText='font-size:34px;margin-bottom:6px';const title=document.createElement('div');title.textContent=label;const sub=document.createElement('small');sub.textContent=desc;sub.style.cssText='display:block;margin-top:6px;color:var(--ink);font-size:13px';button.append(icon,title,sub);button.addEventListener('click',()=>{faithView='azkarGroup';setVisible(azkarTabs,false);setVisible(azkarArea,true);setVisible(azkarExtras,false);azkarArea.replaceChildren();pt.textContent=label;body.scrollTop=0;renderAzkarGroup(index)});return button};
  azkarTabs.append(makeAzkarTab('أذكار الصباح',0,'🌅','ابدأ أذكار الصباح وعدّها بهدوء'),makeAzkarTab('أذكار المساء',1,'🌙','افتح أذكار المساء وعدّها بشكل مستقل'));screenTarget.append(azkarTabs,azkarArea);
  function renderAzkarGroup(groupIndex){
   const group=AZKAR[groupIndex];
@@ -971,7 +978,7 @@ function faithCenter(){
  heading('🤲 أدعية للوالدين');
  FAITH_DUAS.forEach(txt=>{const c=document.createElement('div');c.className='item';const p=document.createElement('p');p.textContent=txt;p.style.margin='0';c.append(p);screenTarget.appendChild(c)});
  const stop=chip('إيقاف الصوت',()=>{[audio].forEach(a=>a.pause());toast('تم إيقاف الصوت')});stop.style.display='block';stop.style.margin='14px auto';screenTarget.appendChild(stop);screenTarget=azkarScreen;
- document.getElementById('close').textContent='‹';document.getElementById('close').setAttribute('aria-label','رجوع');showView('menu');panel.classList.add('on');body.scrollTop=0;
+ setVisible(azkarTabs,true,'grid');setVisible(azkarArea,false);setVisible(azkarExtras,false);document.getElementById('close').textContent='‹';document.getElementById('close').setAttribute('aria-label','رجوع');showView('menu');panel.classList.add('on');body.scrollTop=0;
 }
 document.getElementById('faithBtn').onclick=faithCenter;
 document.getElementById('dhikrShortcutBtn').addEventListener('click',faithCenter);
