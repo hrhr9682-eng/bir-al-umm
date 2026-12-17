@@ -346,7 +346,8 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
  const galleryScreen=document.createElement('section');galleryScreen.style.display='none';
  const detailsScreen=document.createElement('section');detailsScreen.style.display='none';
  const orderScreen=document.createElement('section');orderScreen.style.display='none';
- const makeCraftScreen=(screen,title)=>{screen.className='item';screen.style.cssText='padding:16px;margin-top:12px';const back=document.createElement('button');back.type='button';back.className='chip';back.textContent='رجوع إلى قسم غرزة';back.addEventListener('click',()=>{home.style.display='block';galleryScreen.style.display='none';detailsScreen.style.display='none';orderScreen.style.display='none';body.scrollTop=0});const heading=document.createElement('h3');heading.textContent=title;heading.style.cssText='color:var(--berry);text-align:center;margin:12px 0';screen.append(back,heading)};
+ const showCraftHome=()=>{galleryScreen.style.display='none';detailsScreen.style.display='none';orderScreen.style.display='none';home.style.display='block';body.scrollTop=0};
+ const makeCraftScreen=(screen,title)=>{screen.className='item';screen.style.cssText='padding:16px;margin-top:12px;display:none';const back=document.createElement('button');back.type='button';back.className='chip';back.textContent='رجوع إلى قسم غرزة';back.addEventListener('click',showCraftHome);const heading=document.createElement('h3');heading.textContent=title;heading.style.cssText='color:var(--berry);text-align:center;margin:12px 0';screen.append(back,heading)};
  makeCraftScreen(galleryScreen,'صور الأعمال');galleryScreen.appendChild(manager);
  makeCraftScreen(detailsScreen,'تفاصيل القطع');
  const detailsList=document.createElement('div');detailsList.style.cssText='display:grid;grid-template-columns:1fr;gap:12px';
@@ -360,7 +361,7 @@ document.getElementById('craftSectionBtn').addEventListener('click',()=>{
  const whatsappLink=document.createElement('a');whatsappLink.className='chip';whatsappLink.textContent='فتح واتساب';whatsappLink.target='_blank';whatsappLink.rel='noopener noreferrer';whatsappLink.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:10px';
  const refreshOrderLink=()=>{const number=(orderPhone.value||'').replace(/\\D/g,'');whatsappLink.href=number?'https://wa.me/'+number+'?text='+encodeURIComponent('مرحباً، أود الاستفسار عن أعمالك اليدوية.'):'#';whatsappLink.style.opacity=number?'1':'.5'};
  orderPhone.addEventListener('input',refreshOrderLink);refreshOrderLink();orderScreen.append(orderInfo,orderPhone,saveContact,whatsappLink);
- const openCraftScreen=(index)=>{home.style.display='none';galleryScreen.style.display=index===0?'block':'none';detailsScreen.style.display=index===1?'block':'none';orderScreen.style.display=index===2?'block':'none';if(index===1)renderDetails();if(index===0)renderGallery();body.scrollTop=0};
+ const openCraftScreen=(index)=>{home.style.display='none';galleryScreen.style.display='none';detailsScreen.style.display='none';orderScreen.style.display='none';const target=[galleryScreen,detailsScreen,orderScreen][index];if(!target)return;target.style.display='block';if(index===1)renderDetails();if(index===0)renderGallery();body.scrollTop=0};
  Array.from(features.children).forEach((card,index)=>{card.style.cursor='pointer';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.addEventListener('click',()=>openCraftScreen(index));card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openCraftScreen(index)}})});
  body.append(home,galleryScreen,detailsScreen,orderScreen);renderGallery();
  panel.classList.add('on');body.scrollTop=0;
