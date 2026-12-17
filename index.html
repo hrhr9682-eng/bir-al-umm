@@ -29,6 +29,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .panel.on{display:flex}
 .top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;border-bottom:3px solid var(--gold)}
 .top h2{margin:0;font-size:20px}
+.back{background:rgba(255,255,255,.12);border:1.5px solid var(--gold);color:#fff;border-radius:22px;padding:7px 14px;font:800 15px Tajawal;white-space:nowrap;cursor:pointer}.back:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .close{background:none;border:1.5px solid var(--gold);color:var(--gold);border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}
 .body{flex:1;overflow:auto;padding:20px 16px}
 .item{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:20px;font-size:var(--fs,19px);line-height:1.9;text-align:center;color:var(--ink);margin-bottom:14px}
@@ -110,7 +111,7 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 <div class="foot"><span>لأن الوالدين يستحقان كل الحب والاهتمام</span><small>خيرٌ للروح، وذِكرٌ للقلب، وإبداعٌ باليدين</small></div>
 <button class="gift" data-k="gifts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3v3M3 13h2M19 13h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>دلّي غيرك على الخير</span></button>
 <div class="panel" id="panel" role="dialog" aria-modal="true">
-<div class="top"><button class="close" id="close" aria-label="إغلاق">✕</button><h2 id="ptitle"></h2></div>
+<div class="top"><button class="back" id="back" type="button" aria-label="رجوع">‹ رجوع</button><button class="close" id="close" aria-label="إغلاق">✕</button><h2 id="ptitle"></h2></div>
 <div class="body" id="pbody"></div>
 </div>
 <script>
@@ -921,7 +922,36 @@ function faithCenter(view='hub'){
 document.getElementById('faithBtn').onclick=()=>faithCenter('hub');
 document.getElementById('greetingsBtn').onclick=()=>greetings('morning');
 
-function shut(){panel.classList.remove('on');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+const panelHistory=[];
+let restoringPanel=false;
+const innerHTMLDescriptor=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+if(innerHTMLDescriptor&&innerHTMLDescriptor.set){
+ Object.defineProperty(Element.prototype,'innerHTML',{
+  get:innerHTMLDescriptor.get,
+  set(value){
+   if(this===body&&value===''&&!restoringPanel&&panel.classList.contains('on')&&body.childNodes.length){
+    const saved=document.createDocumentFragment();
+    while(body.firstChild)saved.appendChild(body.firstChild);
+    panelHistory.push({content:saved,title:pt.textContent});
+   }
+   innerHTMLDescriptor.set.call(this,value);
+  },
+  enumerable:innerHTMLDescriptor.enumerable,
+  configurable:true
+ });
+}
+function goBack(){
+ const previous=panelHistory.pop();
+ if(!previous){shut();return}
+ restoringPanel=true;
+ body.replaceChildren(previous.content);
+ pt.textContent=previous.title;
+ panel.classList.add('on');
+ body.scrollTop=0;
+ restoringPanel=false;
+}
+document.getElementById('back').onclick=goBack;
+function shut(){panel.classList.remove('on');panelHistory.length=0;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 document.getElementById('close').onclick=shut;
 function playAppTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=new A(),o=x.createOscillator(),g=x.createGain();o.frequency.value=760;g.gain.setValueAtTime(.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(.03,x.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,x.currentTime+.12);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+.13);o.onended=()=>x.close().catch(()=>{})}catch(e){}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
