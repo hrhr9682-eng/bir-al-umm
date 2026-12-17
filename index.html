@@ -629,9 +629,9 @@ function greetings(initialPeriod='morning'){
  };
  const recipientNames={wife:'زوجتي الغالية',husband:'زوجي الغالي',brother:'أخي العزيز',sister:'أختي الغالية',father:'أبي الغالي',mother:'أمي الحبيبة',parents:'والديّ العزيزين',friend:'صديقي العزيز',friendF:'صديقتي الغالية',dear:'يا أغلى الناس'};
  function makeMessage(){const typedName=(name.value||'').trim();const recipient=recipientNames[who.value]||'';const base=greetingsText[period][index%greetingsText[period].length];const greeting=typedName||recipient;return (greeting?greeting+'، ':'')+base;}
- function setPeriod(v){period=v;index=0;mode.querySelectorAll('button').forEach(b=>b.classList.toggle('big',b.dataset.period===v));area.value=makeMessage()}
+ function setPeriod(v){period=v;index=0;area.dataset.custom='';mode.querySelectorAll('button').forEach(b=>b.classList.toggle('big',b.dataset.period===v));area.value=makeMessage()}
  [['morning','☀ صباحاً'],['evening','🌙 مساءً']].forEach(([v,t])=>{const b=chip(t,()=>setPeriod(v),v===period);b.dataset.period=v;mode.appendChild(b)});
- who.onchange=()=>{index=0;area.value=makeMessage()};
+ who.onchange=()=>{index=0;area.dataset.custom='';area.value=makeMessage()};
  name.oninput=()=>{if(!area.dataset.custom)area.value=makeMessage()};
  area.oninput=()=>{area.dataset.custom='1'};
  const refresh=()=>{area.dataset.custom='';area.value=makeMessage()};
