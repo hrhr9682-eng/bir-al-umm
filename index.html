@@ -632,14 +632,14 @@ paint();panel.classList.add('on');body.scrollTop=0;
 
 function greetings(initialPeriod='morning'){
  pt.textContent='رسائل صباحية ومسائية لمن تحب 💌';body.innerHTML='';
- const intro=document.createElement('div');intro.className='item';intro.textContent='حدّد وقت الرسالة والشخص العزيز، أو اكتب رسالتك بنفسك من القلب.';
+ const intro=document.createElement('div');intro.className='item';intro.textContent='اختر وقت الرسالة والشخص العزيز، مع إمكانية كتابة رسالة خاصة من القلب.';
  const mode=document.createElement('div');mode.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px';
  const whoWrap=document.createElement('div');whoWrap.style.cssText='margin-bottom:12px';
  const whoLabel=document.createElement('div');whoLabel.textContent='الرسالة لمَن؟';whoLabel.style.cssText='font-weight:800;margin:8px 4px;text-align:right;color:var(--ink)';
  const who=document.createElement('select');who.className='fld';who.setAttribute('aria-label','اختيار الشخص');
  [['wife','الزوجة'],['husband','الزوج'],['brother','الأخ'],['sister','الأخت'],['father','الأب'],['mother','الأم'],['parents','الوالدان'],['friend','صديق'],['friendF','صديقة'],['dear','شخص عزيز']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;who.appendChild(o)});
  const name=document.createElement('input');name.className='fld';name.placeholder='اسم الشخص (اختياري)';name.setAttribute('aria-label','اسم الشخص');
- const area=document.createElement('textarea');area.className='fld';area.rows=5;area.placeholder='اكتب الرسالة هنا بحرية…';area.setAttribute('aria-label','نص الرسالة');area.style.cssText='min-height:130px;resize:vertical;line-height:1.9;white-space:pre-wrap';
+ const area=document.createElement('textarea');area.className='fld';area.rows=5;area.placeholder='نص الرسالة هنا…';area.setAttribute('aria-label','نص الرسالة');area.style.cssText='min-height:130px;resize:vertical;line-height:1.9;white-space:pre-wrap';
  const hint=document.createElement('div');hint.className='note';hint.textContent='يمكنك تعديل الرسالة الجاهزة أو مسحها وكتابة كلماتك الخاصة.';
  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0';
  let period=initialPeriod,index=0;
