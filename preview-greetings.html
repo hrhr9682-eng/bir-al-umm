@@ -41,6 +41,19 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 
 
 
+
+/* Soft finishing details for the home page */
+body{background:linear-gradient(180deg,#f8e7e9 0%,#fff7f1 48%,#f8e8e9 100%);padding-bottom:env(safe-area-inset-bottom,0px)}
+.home-prayer{box-shadow:0 6px 18px rgba(90,6,48,.09),inset 0 1px 0 #fff;border-radius:24px}
+.home-time{background:linear-gradient(155deg,#fff4ef,#fbe3e8);padding:8px 2px;border-radius:13px}
+.home-time b{font-variant-numeric:tabular-nums}
+.foot{box-shadow:0 5px 14px rgba(90,6,48,.08);line-height:1.7}
+.gift{min-height:48px;box-shadow:0 5px 13px rgba(90,6,48,.2);transition:transform .15s ease,box-shadow .15s ease}
+.gift:active{transform:translateY(1px) scale(.985)}
+.gift:focus-visible,#homePrayerOpen:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#homePrayerOpen{border-radius:18px;padding:8px 15px}
+@media(prefers-reduced-motion:reduce){.btn,.category-nav button,.cta,.gift{transition:none}}
+
 /* Home section cards: clearer hierarchy and consistent icon framing */
 .grid{align-items:stretch;row-gap:12px}
 .btn{position:relative;overflow:hidden;min-height:154px;padding:13px 7px 12px;gap:10px;line-height:1.45;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
