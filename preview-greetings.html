@@ -40,6 +40,17 @@ body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--blush);co
 .dhikr-shortcut{display:block;float:right;clear:both;width:max-content;min-width:150px;margin:12px 16px 8px 16px;padding:11px 22px;border:2px solid var(--gold);border-radius:22px;background:linear-gradient(160deg,var(--berry),var(--deep));color:#fff;font:800 17px 'Tajawal',sans-serif;cursor:pointer;box-shadow:0 5px 12px rgba(90,6,48,.25)}
 
 
+
+/* Home section cards: clearer hierarchy and consistent icon framing */
+.grid{align-items:stretch;row-gap:12px}
+.btn{position:relative;overflow:hidden;min-height:154px;padding:13px 7px 12px;gap:10px;line-height:1.45;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.btn::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,transparent,#f7df9b,transparent);opacity:.9}
+.btn .ic{width:74px;height:74px;flex:0 0 74px;border-radius:20px;background:linear-gradient(145deg,#fff7e9,#f0cda9);border:1.5px solid #e8c16e;box-shadow:inset 0 1px 4px rgba(255,255,255,.9),0 4px 9px rgba(30,0,15,.18)}
+.btn .ic svg{width:57px;height:57px;filter:drop-shadow(0 2px 2px rgba(70,20,35,.16))}
+.btn:active{transform:translateY(1px) scale(.985);box-shadow:0 2px 7px rgba(90,6,48,.2)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:380px){.grid{gap:8px;padding:13px 10px}.btn{min-height:142px;padding:10px 4px;font-size:13px;gap:8px}.btn .ic{width:64px;height:64px;flex-basis:64px;border-radius:17px}.btn .ic svg{width:50px;height:50px}}
+
 /* Refined home spacing and touch targets */
 .hero{box-shadow:0 5px 18px rgba(90,6,48,.12)}
 .tag{box-shadow:0 4px 12px rgba(90,6,48,.09);line-height:1.55}
